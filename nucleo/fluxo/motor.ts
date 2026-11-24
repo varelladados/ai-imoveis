@@ -259,7 +259,7 @@ export async function conversar(entrada: Entrada, deps: Dependencias): Promise<R
     return fim("INCOMPATIVEL", 0);
   }
 
-  if (fluxo === "ver_resultados") return fim("BUSCA_FINAL", n, { abrirResultados: true, blocos: [{ texto: `Abrindo os ${n}.` }] });
+  if (fluxo === "ver_resultados") return fim("BUSCA_FINAL", n, { abrirResultados: true, blocos: [{ texto: n === 1 ? "Abrindo o imóvel." : `Abrindo os ${n}.` }] });
   if (fluxo === "ajustar") {
     blocos.push({ texto: "O que você quer mudar? Pode escrever do seu jeito: \"até 4.500\", \"sem térreo\", \"pode ser no Sudoeste também\", \"tanto faz a varanda\"." });
     return fim(e.no === "INICIO" ? "PREVIA" : e.no, n);
