@@ -49,12 +49,16 @@ export default function Resultados() {
   const [perfil, setPerfil] = useState<PerfilDeBusca | null>(null);
   const [itens, setItens] = useState<ImovelResumo[] | null>(null);
   const [filtros, setFiltros] = useState<FiltroDinamico[]>([]);
+  const [falhou, setFalhou] = useState(false);
   const { fav, alternar } = useFavoritos();
 
   const buscar = useCallback(async (p: PerfilDeBusca) => {
-    const r = await fetch("/api/buscar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ perfil: p }) });
-    const d = await r.json();
-    setItens(d.itens ?? []); setFiltros(d.filtros ?? []);
+    try {
+      const r = await fetch("/api/buscar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ perfil: p }) });
+      if (!r.ok) throw new Error(String(r.status));
+      const d = await r.json();
+      setItens(d.itens ?? []); setFiltros(d.filtros ?? []); setFalhou(false);
+    } catch { setFalhou(true); } // sem rede ou servidor fora: avisa em vez de ficar em "Buscando…"
   }, []);
 
   useEffect(() => { const p = guardado.perfil() ?? perfilVazio(); setPerfil(p); buscar(p); }, [buscar]);
@@ -77,8 +81,9 @@ export default function Resultados() {
         <Link className="acao" href="/favoritos">♥ {Object.keys(fav).length || ""}</Link>
       </header>
       <main className="pagina">
-        <h1>{itens == null ? "Buscando…" : `${itens.length} ${itens.length === 1 ? "imóvel" : "imóveis"}`}</h1>
+        <h1>{falhou ? "Não consegui buscar" : itens == null ? "Buscando…" : `${itens.length} ${itens.length === 1 ? "imóvel" : "imóveis"}`}</h1>
         <p className="sub">{perfil.tipo.length ? perfil.tipo.join(" ou ").replace("_", " ") : "imóveis"}{perfil.intencao ? ` para ${perfil.intencao}` : ""}, por ordem de aderência à sua busca.</p>
+        {falhou && <p className="vazio">Não consegui falar com o servidor. <button className="acao" onClick={() => buscar(perfil)}>Tentar de novo</button></p>}
         <div className="ativos" aria-label="Sua busca">
           {ativos.map((a) => (
             <button key={a.rotulo} className="ativo" onClick={() => mudar(a.ops)} aria-label={`Tirar ${a.rotulo}`}>{a.rotulo}<span aria-hidden>×</span></button>
