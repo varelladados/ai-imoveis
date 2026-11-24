@@ -3,10 +3,14 @@ import { perfilSchema, type Op, type PerfilDeBusca } from "../tipos";
 
 type Origem = "usuario" | "padrao_do_template" | "memoria";
 
+// Só anda por campos próprios da ficha: "__proto__", "constructor" e afins não são caminho.
+// O caminho chega de fora (chip, IA), e sem isto um "set" alcançaria Object.prototype.
+const tem = (o: any, k: string) => o != null && typeof o === "object" && !Array.isArray(o) && Object.hasOwn(o, k);
+
 function pai(obj: any, caminho: string): [any, string] {
   const partes = caminho.split(".");
   let o = obj;
-  for (const k of partes.slice(0, -1)) { if (o[k] == null) throw new Error(`caminho inválido: ${caminho}`); o = o[k]; }
+  for (const k of partes.slice(0, -1)) { if (!tem(o, k) || o[k] == null) throw new Error(`caminho inválido: ${caminho}`); o = o[k]; }
   return [o, partes[partes.length - 1]];
 }
 
@@ -16,21 +20,21 @@ export function aplicarOps(perfil: PerfilDeBusca, ops: Op[], origem: Origem = "u
     try {
       if (op.op === "set") {
         const [o, k] = pai(p, op.caminho);
-        if (!(k in o)) continue;
+        if (!tem(o, k)) continue;
         o[k] = op.valor; p.origem_dos_campos[op.caminho] = origem;
         if (op.caminho === "orcamento.max") p.orcamento.sem_teto = false;
         if (op.caminho === "intencao" && op.valor === "comprar") p.orcamento.base = "venda";
         if (op.caminho === "intencao" && op.valor === "alugar" && p.orcamento.base === "venda") p.orcamento.base = null;
       } else if (op.op === "add") {
         const [o, k] = pai(p, op.caminho);
-        if (!Array.isArray(o[k])) continue;
+        if (!tem(o, k) || !Array.isArray(o[k])) continue;
         if (op.caminho === "localizacao.referencias") o[k] = o[k].filter((r: any) => r.texto !== op.valor.texto);
         if (!o[k].some((x: any) => JSON.stringify(x) === JSON.stringify(op.valor))) o[k].push(op.valor);
         if (op.caminho.startsWith("localizacao.")) p.localizacao.qualquer = false;
         p.origem_dos_campos[op.caminho] = origem;
       } else if (op.op === "limpar") {
         const [o, k] = pai(p, op.caminho);
-        if (!(k in o)) continue;
+        if (!tem(o, k)) continue;
         o[k] = Array.isArray(o[k]) ? [] : null;
         delete p.origem_dos_campos[op.caminho];
       } else if (op.op === "attr") {

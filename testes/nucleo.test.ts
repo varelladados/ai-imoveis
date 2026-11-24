@@ -106,6 +106,20 @@ describe("ficha de busca", () => {
     const p = aplicarOps(perfilVazio(), [{ op: "set", caminho: "orcamento.max", valor: "caro" } as any, { op: "set", caminho: "nao.existe", valor: 1 }]);
     expect(p).toEqual(perfilVazio());
   });
+  it("caminho que sai da ficha (__proto__, constructor) é ignorado e não polui o protótipo", () => {
+    const antes = Object.prototype.toString;
+    try {
+      const p = aplicarOps(perfilVazio(), [
+        { op: "set", caminho: "__proto__.toString", valor: "x" },
+        { op: "limpar", caminho: "__proto__.hasOwnProperty" },
+        { op: "set", caminho: "constructor.name", valor: "x" },
+        { op: "add", caminho: "tipo.constructor", valor: "x" },
+      ]);
+      expect(Object.prototype.toString).toBe(antes);
+      expect(typeof Object.prototype.hasOwnProperty).toBe("function");
+      expect(p).toEqual(perfilVazio());
+    } finally { Object.prototype.toString = antes; }
+  });
 });
 
 describe("aderência e filtros", () => {
