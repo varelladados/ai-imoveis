@@ -66,4 +66,16 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Entregável 5: anunciante (anunciar por conversa, cruzamento com buscas salvas)
 - [ ] Backlog longo: ver [prototipo/benchmark-e-backlog.md](prototipo/benchmark-e-backlog.md)
 
+## Revisão de 2026-11-24
+
+- [x] Operação com caminho fora da ficha (`__proto__`, `constructor`) alcançava `Object.prototype` pela rota `/api/conversa`: `nucleo/perfil/ops.ts` só anda por campo próprio; teste em `testes/nucleo.test.ts`
+- [x] "Abrindo os 1." virou "Abrindo o imóvel." quando o resultado é um só
+- [x] Resultados: aviso e "Tentar de novo" quando a busca falha, em vez de ficar em "Buscando…"
+- [ ] `npm run dev` (Next 16) acrescenta um bloco ao `AGENTS.md` a cada execução e deixa o repositório sujo: decidir entre versionar o bloco ou desligar com `agentRules: false` num `next.config`
+- [ ] WhatsApp do seed tem formato de celular válido do DF (`55 61 9xxxx-0000`) e a tela diz que "não pertence a ninguém": trocar por número que não exista ou tirar o botão nos fictícios
+- [ ] `npm run icones` usa `sharp`, que não está no `package.json` (só funciona por vir junto com o `next`): declarar em `devDependencies`
+- [ ] Limite de pedidos por IP em `/api/conversa` antes de ligar `AI_PROVIDER` com chave paga (hoje a rota é aberta)
+- [ ] `AGENTS.md` e `docs/decisoes.md` dizem "repositório público" e o GitHub confirma (`PUBLIC`): conferir se é isso mesmo que o dono quer hoje
+- [ ] Testes das rotas `api/conversa` e `api/buscar` (hoje só o núcleo é testado)
+
 ## Ideias que chegaram do trem
