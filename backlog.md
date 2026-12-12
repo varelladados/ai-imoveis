@@ -82,6 +82,9 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 
 - [ ] Trilha do financiamento em sete marcos (da simulação às chaves), página estática sem coletar dado, com os campos que uma boa simulação pede; parente da "Simulação de financiamento" do MVP 3 (`26.11.22-IDE-CON-003-financiamento-sete-marcos-roteiro-191d`, trem imoveis)
 - [ ] Perfil de tags por imóvel que o anunciante atualiza, com camada de sinônimos e filtro por mapa, como base da busca por vibe (`26.11.22-IDE-DIG-010-busca-por-vibe-com-perfil-a9b8`, trem imoveis)
+- [ ] Base de imóveis exposta a um assistente de IA, com confirmação humana (funcionalidade vista no mercado; `26.12.09-IDE-DIG-005-base-de-imoveis-exposta-a-d4cb`, trem imoveis)
+- [ ] Busca de imóveis dentro de assistentes de IA de terceiros (funcionalidade vista no mercado; `26.12.09-IDE-DIG-007-busca-de-imoveis-dentro-de-f1f7`, trem imoveis)
+- [ ] Exportar a ficha do imóvel como contexto para IA, sem dado pessoal (funcionalidade vista no mercado; `26.12.09-IDE-DIG-014-exportar-a-ficha-do-imovel-f12d`, trem imoveis)
 
 ## "Quanto vale meu imóvel?" (S03 do plano de oportunidades do trem imoveis)
 
