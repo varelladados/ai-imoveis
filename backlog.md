@@ -82,3 +82,11 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 
 - [ ] Trilha do financiamento em sete marcos (da simulação às chaves), página estática sem coletar dado, com os campos que uma boa simulação pede; parente da "Simulação de financiamento" do MVP 3 (`26.11.22-IDE-CON-003-financiamento-sete-marcos-roteiro-191d`, trem imoveis)
 - [ ] Perfil de tags por imóvel que o anunciante atualiza, com camada de sinônimos e filtro por mapa, como base da busca por vibe (`26.11.22-IDE-DIG-010-busca-por-vibe-com-perfil-a9b8`, trem imoveis)
+
+## "Quanto vale meu imóvel?" (S03 do plano de oportunidades do trem imoveis)
+
+- [x] **Protótipo `/quanto-vale`, parte 1** (2026-12-12; sessão prevista para 28/12 no plano A do trem): o proprietário descreve o imóvel em texto livre, o interpretador por regras vira isso em tipo, bairro, área e quartos, a tela deixa corrigir, e `nucleo/opiniao.ts` dá a faixa de preço pedido por comparáveis (mesmo tipo e bairro, área de 70% a 140%, quartos ±1; mediana do R$/m², faixa do 1º ao 3º quartil, nunca mais estreita que ±8%). Com menos de 3 comparáveis, diz "Não sei" e convida a conversar. Mostra até 5 comparáveis sem endereço, quadra nem anunciante. Texto "opinião de mercado, não é laudo (NBR 14.653)". Não grava nada. Rota `api/quanto-vale`; testes em `testes/opiniao.test.ts` (10). Conferido no navegador, no computador; **não publicado**.
+- [ ] **Configurar o corretor na Vercel** (`QV_NOME`, `QV_CRECI`, `QV_WHATSAPP`, ver `env.exemplo`): nome e CRECI aparecem no rodapé e o número liga o botão "Quero conversar pelo WhatsApp". Ficam fora do repositório, que é público. Quem preenche é o dono.
+- [ ] **Publicar o `/quanto-vale`** (push na `master` = deploy): decisão do dono. Enquanto a fonte for o seed, a página avisa que os imóveis são fictícios.
+- [ ] **Parte 2 (plano: 04/01):** testes da rota `api/quanto-vale` e conferir a faixa contra as 5 opiniões feitas à mão pelo dono.
+- [ ] **Dado real (plano: 18/01):** comparáveis da carteira só de imóveis com autorização, numa fonte privada que chegue à Vercel sem passar pelo git (hoje `dados/privado/` só existe no computador), e índice público da região como referência quando faltar comparável. No seed fictício a página já dá faixa em só 42% dos imóveis à venda perguntados como se fossem do proprietário; com a carteira real, menos.
