@@ -24,3 +24,4 @@ Uma linha por decisão, da mais antiga para a mais nova. Não se apaga linha; de
 | 2026-12-12 | "Quanto vale": faixa = 1º a 3º quartil do R$/m² de comparáveis do mesmo tipo e bairro, área de 70% a 140% e quartos ±1, nunca mais estreita que ±8% da mediana; com menos de 3 comparáveis, "Não sei" | construção | escolha da IA: faixa larga e "não sei" em vez de chute, como pede a S03; os números são para rever com as 5 opiniões à mão |
 | 2026-12-12 | Nome, CRECI e WhatsApp do corretor do "Quanto vale" vêm do ambiente (`QV_NOME`, `QV_CRECI`, `QV_WHATSAPP`), nunca do repositório | construção | o repositório é público |
 | 2026-12-12 | Contato do "Quanto vale" pelo WhatsApp do proprietário com mensagem pronta; a página não guarda nada | dono | item 13 das pendências do plano de oportunidades do trem imoveis, 10/12 |
+| 2026-12-12 | Protótipo `/quanto-vale` publicado, ainda sobre o seed fictício | dono | "Sim, publica" |
