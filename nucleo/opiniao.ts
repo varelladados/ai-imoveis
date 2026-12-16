@@ -21,8 +21,9 @@ export interface FichaOpiniao {
   quartos: number | null;
 }
 
+// sem o código do imóvel: com anúncio real, ele levaria ao anúncio e ao proprietário
 export interface Comparavel {
-  id: string; tipo: TipoImovel; bairro: string; area: number; quartos: number; preco: number; m2: number;
+  tipo: TipoImovel; bairro: string; area: number; quartos: number; preco: number; m2: number;
 }
 
 export type Opiniao =
@@ -82,7 +83,7 @@ export function opinar(imoveis: Imovel[], ficha: FichaOpiniao): Opiniao {
   const area = ficha.area!;
   // os mostrados: os mais parecidos em área
   const mostrados = [...comps].sort((a, b) => Math.abs(a.area - area) - Math.abs(b.area - area)).slice(0, MAX_MOSTRADOS)
-    .map((i) => ({ id: i.id, tipo: i.tipo, bairro: i.bairro, area: i.area, quartos: i.quartos, preco: i.preco, m2: Math.round(i.preco / i.area) }));
+    .map((i) => ({ tipo: i.tipo, bairro: i.bairro, area: i.area, quartos: i.quartos, preco: i.preco, m2: Math.round(i.preco / i.area) }));
   return {
     ok: true, ficha,
     min: arredonda(lo * area), max: arredonda(hi * area), meio: arredonda(meio * area),

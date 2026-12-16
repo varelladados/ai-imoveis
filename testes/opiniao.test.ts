@@ -75,7 +75,7 @@ describe("quanto vale: a faixa", () => {
       expect(o.comparaveis.length).toBeGreaterThanOrEqual(3);
       expect(o.comparaveis.length).toBeLessThanOrEqual(5);
       const texto = JSON.stringify(o);
-      for (const k of ["endereco", "quadra", "anunciante", "whatsapp", "descricao"]) expect(texto).not.toContain(`"${k}"`);
+      for (const k of ["id", "endereco", "quadra", "anunciante", "whatsapp", "descricao"]) expect(texto).not.toContain(`"${k}"`);
     }
   });
   it("é rápida: 1.000 opiniões sobre o seed em menos de 2 s", () => {

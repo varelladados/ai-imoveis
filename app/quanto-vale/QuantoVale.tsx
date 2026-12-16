@@ -103,8 +103,8 @@ export function QuantoVale({ bairros, ficticio, corretor }: { bairros: string[];
             <p className="qv-detalhe">Meio da faixa: {brl(opiniao.meio)} · de {brl(opiniao.m2Min)} a {brl(opiniao.m2Max)} por m²</p>
             <p className="qv-detalhe">Com base em {plural(opiniao.usados, "imóvel parecido", "imóveis parecidos")} à venda em {opiniao.ficha.bairro}. Alguns deles:</p>
             <ul className="qv-comps">
-              {opiniao.comparaveis.map((c) => (
-                <li key={c.id}>
+              {opiniao.comparaveis.map((c, i) => (
+                <li key={i}>
                   <span>{maiuscula(NOME_TIPO[c.tipo])} · {c.area} m²{c.quartos ? ` · ${plural(c.quartos, "quarto", "quartos")}` : ""}</span>
                   <b>{brl(c.preco)}</b>
                   <small>{brl(c.m2)}/m²</small>

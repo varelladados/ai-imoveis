@@ -25,3 +25,4 @@ Uma linha por decisão, da mais antiga para a mais nova. Não se apaga linha; de
 | 2026-12-12 | Nome, CRECI e WhatsApp do corretor do "Quanto vale" vêm do ambiente (`QV_NOME`, `QV_CRECI`, `QV_WHATSAPP`), nunca do repositório | construção | o repositório é público |
 | 2026-12-12 | Contato do "Quanto vale" pelo WhatsApp do proprietário com mensagem pronta; a página não guarda nada | dono | item 13 das pendências do plano de oportunidades do trem imoveis, 10/12 |
 | 2026-12-12 | Protótipo `/quanto-vale` publicado, ainda sobre o seed fictício | dono | "Sim, publica" |
+| 2026-12-16 | O comparável do "Quanto vale" não devolve o código do imóvel | construção | a tela não usa; com anúncio real, o código levaria ao anúncio |

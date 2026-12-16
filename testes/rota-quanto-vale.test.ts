@@ -84,6 +84,6 @@ describe("rota quanto-vale: POST", () => {
   it("cada comparável traz só tipo, bairro, área, quartos, preço e o código do imóvel", async () => {
     const d = await (await pedir({ texto: TEXTO })).json();
     expect(d.opiniao.comparaveis.length).toBeGreaterThan(0);
-    for (const c of d.opiniao.comparaveis) expect(Object.keys(c).sort()).toEqual(["area", "bairro", "id", "m2", "preco", "quartos", "tipo"]);
+    for (const c of d.opiniao.comparaveis) expect(Object.keys(c).sort()).toEqual(["area", "bairro", "m2", "preco", "quartos", "tipo"]);
   });
 });
