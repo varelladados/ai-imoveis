@@ -43,7 +43,8 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Tela de admin do dicionário
 - [ ] LGPD: consentimento e apagar tudo
 - [ ] Pergunta por ganho de informação, com medição
-- [ ] PWA completo: ícones, offline, instalação
+- [x] PWA completo: ícones, offline, instalação. Feito em 2026-12-17. Ícones já existiam (192, 512, máscara, SVG, 180 do iPhone). Entraram: service worker (`public/sw.js`, registrado só no app montado), que abre sem internet as páginas já vistas e mostra a tela `/offline` nas outras, nunca guarda `/api`, e guarda os arquivos de `/_next/static` (até 40 páginas); manifesto com `id`, `scope` e atalhos (Favoritos, Quanto vale, Financiamento); favoritos avisam "Sem conexão" em vez de ficar em "Abrindo…". Testes de ponta a ponta: o Chrome não aponta nada que impeça instalar, e sem internet a página vista volta, a nova mostra "Sem conexão" e a busca avisa que falhou. Para tirar o service worker do ar, o próprio `sw.js` diz como
+- [ ] PWA: o que ficou de fora em 2026-12-17: capturas de tela no manifesto (o Android mostra a instalação mais rica com elas) e conferir a instalação num Android e num iPhone de verdade
 - [x] Testes de ponta a ponta no navegador. Feito em 2026-12-17: `npm run e2e` monta o app (`next build` + `next start` na porta 3218, prioridade baixa) e abre as telas no Chrome já instalado, sem janela e sem GPU, pelo `playwright-core` (dependência de desenvolvimento, não baixa navegador). Cobre conversa, resultados, favoritos com anotação, página do imóvel fictício sem WhatsApp, 404, Quanto vale, tema escuro, tela larga, nada passando da largura, manifesto e ícones, o 429 na tela e o `AGENTS.md` intacto. Capturas em `e2e/.capturas/` (fora do git). O `next dev` não serve para isso: com Turbopack, num navegador sem janela, recarrega a página sem parar (`HMR hash mismatch`)
 - [ ] Fonte privada visível só para o admin logado
 

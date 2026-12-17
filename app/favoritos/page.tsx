@@ -13,6 +13,7 @@ export default function Favoritos() {
   const [itens, setItens] = useState<ImovelResumo[] | null>(null);
   const [ausentes, setAusentes] = useState<string[]>([]);
   const [marcados, setMarcados] = useState<string[]>([]);
+  const [falhou, setFalhou] = useState(false);
   const ids = Object.keys(fav).join(",");
 
   useEffect(() => {
@@ -23,7 +24,8 @@ export default function Favoritos() {
         const achados: ImovelResumo[] = d.itens ?? [];
         setItens(achados); setAusentes(d.ausentes ?? []);
         if (achados.length >= 2 && achados.length <= MAX_COMPARAR) setMarcados(achados.map((i) => i.id)); // poucos: já vêm marcados
-      });
+      })
+      .catch(() => setFalhou(true)); // sem internet: avisa em vez de ficar em "Abrindo…"
   }, []);
 
   const apagarTudo = () => {
@@ -42,8 +44,9 @@ export default function Favoritos() {
         <span className="marca">Favoritos</span>
       </header>
       <main className="pagina">
-        <h1>{itens == null ? "Abrindo…" : `${visiveis.length} ${visiveis.length === 1 ? "imóvel guardado" : "imóveis guardados"}`}</h1>
+        <h1>{falhou ? "Sem conexão" : itens == null ? "Abrindo…" : `${visiveis.length} ${visiveis.length === 1 ? "imóvel guardado" : "imóveis guardados"}`}</h1>
         <p className="sub">Ficam só neste aparelho. Toque no coração para tirar.</p>
+        {falhou && <p className="vazio">Não deu para carregar os imóveis sem internet. Seus {Object.keys(fav).length} favoritos e as anotações continuam guardados aqui.</p>}
         <div className="cartoes lista">
           {visiveis.map((i) => (
             <Cartao key={i.id} i={i} favorito aoFavoritar={alternar}>

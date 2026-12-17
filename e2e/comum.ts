@@ -22,13 +22,13 @@ export async function abrirNavegador(): Promise<Browser> {
 }
 
 // Celular por padrão: é o tamanho para o qual o app foi desenhado.
-export async function novoContexto(b: Browser, opcoes: { escuro?: boolean; largura?: number } = {}): Promise<BrowserContext> {
+export async function novoContexto(b: Browser, opcoes: { escuro?: boolean; largura?: number; sw?: boolean } = {}): Promise<BrowserContext> {
   return b.newContext({
     baseURL: BASE,
     viewport: { width: opcoes.largura ?? 390, height: 844 },
     colorScheme: opcoes.escuro ? "dark" : "light",
     locale: "pt-BR",
-    serviceWorkers: "block",
+    serviceWorkers: opcoes.sw ? "allow" : "block", // só o teste do PWA liga o service worker
   });
 }
 

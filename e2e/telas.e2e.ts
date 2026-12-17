@@ -16,7 +16,7 @@ let b: Browser;
 beforeAll(async () => { mkdirSync(CAPTURAS, { recursive: true }); b = await abrirNavegador(); });
 afterAll(async () => { await b?.close(); });
 
-async function pagina(opcoes?: { escuro?: boolean; largura?: number }): Promise<{ p: Page; erros: string[] }> {
+async function pagina(opcoes?: { escuro?: boolean; largura?: number; sw?: boolean }): Promise<{ p: Page; erros: string[] }> {
   const ctx = await novoContexto(b, opcoes);
   const p = await ctx.newPage();
   return { p, erros: vigiarErros(p) };
@@ -253,6 +253,46 @@ describe("PWA (ajuste do sharp: os ícones que ele gera)", () => {
   });
 });
 
+describe("PWA: instalação e sem internet", () => {
+  it("o Chrome não vê nada que impeça instalar", async () => {
+    const { p } = await pagina({ sw: true });
+    await p.goto("/");
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    const cdp = await p.context().newCDPSession(p);
+    const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
+    // "in-incognito" é do perfil anônimo do navegador de teste, não do app
+    expect(installabilityErrors.filter((e) => e.errorId !== "in-incognito")).toEqual([]);
+    const m = await (await fetch(BASE + "/manifest.webmanifest")).json();
+    expect(m.id).toBe("/");
+    expect(m.icons.some((i: any) => i.purpose === "maskable")).toBe(true);
+    await p.context().close();
+  });
+
+  it("sem internet, a página já aberta volta da cópia e a nova mostra 'Sem conexão'", async () => {
+    const { p } = await pagina({ sw: true });
+    await p.addInitScript(() => { if (!localStorage.getItem("ai.favoritos")) localStorage.setItem("ai.favoritos", JSON.stringify({ F0003: { nota: "", em: "2026-12-17T00:00:00Z" } })); });
+    await p.goto("/");
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.reload(); // agora a página é controlada pelo service worker
+    expect(await p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+    for (const rota of ["/imovel/F0003", "/resultados", "/favoritos"]) { await p.goto(rota); await p.waitForLoadState("networkidle"); }
+    await p.context().setOffline(true);
+    await p.goto("/imovel/F0003");
+    expect(await p.locator("h1").innerText()).toContain("·");
+    await p.goto("/imovel/F0009");
+    expect(await p.locator("h1").innerText()).toBe("Sem conexão");
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/offline.png` });
+    // a API nunca vem do cache: sem internet, a busca avisa que falhou
+    await p.goto("/resultados");
+    await expect.poll(() => p.locator("h1").innerText(), { timeout: 30_000 }).toBe("Não consegui buscar");
+    await p.goto("/favoritos");
+    await expect.poll(() => p.locator("h1").innerText(), { timeout: 30_000 }).toBe("Sem conexão");
+    expect(await p.locator(".vazio").innerText()).toContain("continuam guardados");
+    await p.context().setOffline(false);
+    await p.context().close();
+  });
+});
 describe("limite de pedidos (ajuste do 429)", () => {
   it("passado o limite, a rota responde 429 e a conversa pede para esperar", async () => {
     const { p } = await pagina();
