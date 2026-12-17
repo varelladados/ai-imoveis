@@ -162,6 +162,53 @@ describe("simulação de financiamento", () => {
     await p.context().close();
   });
 });
+describe("compartilhar por link", () => {
+  // sem o menu de compartilhar do sistema: o botão copia o link
+  const semMenu = () => Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+
+  it("o imóvel copia um link só com o código", async () => {
+    const { p, erros } = await pagina();
+    await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+    await p.addInitScript(semMenu);
+    await p.goto("/imovel/F0001");
+    await p.getByRole("button", { name: "Compartilhar este imóvel" }).click();
+    await p.getByText("Link copiado.").waitFor();
+    expect(await p.evaluate(() => navigator.clipboard.readText())).toBe(`${BASE}/imovel/F0001`);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("a lista de favoritos vai sem as anotações e quem recebe guarda nos favoritos dele", async () => {
+    const { p, erros } = await pagina();
+    await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+    await p.addInitScript(semMenu);
+    await p.addInitScript(() => {
+      if (!localStorage.getItem("ai.favoritos")) localStorage.setItem("ai.favoritos", JSON.stringify({
+        F0002: { nota: "perto do trabalho", em: "2026-12-17T00:00:00Z" }, F0004: { nota: "ligar sexta", em: "2026-12-17T00:00:00Z" },
+      }));
+    });
+    await p.goto("/favoritos");
+    await p.getByRole("button", { name: "Compartilhar a lista" }).click();
+    await p.getByText("Link copiado.").waitFor();
+    const link = await p.evaluate(() => navigator.clipboard.readText());
+    expect(link).toMatch(new RegExp(`^${BASE}/lista\\?ids=F\\d{4},F\\d{4}$`));
+    expect(link).not.toContain("trabalho");
+    await p.context().close();
+
+    const outro = await pagina(); // outro aparelho: favoritos vazios
+    await outro.p.goto(link);
+    expect(await outro.p.locator("h1").innerText()).toBe("2 imóveis que mandaram para você");
+    expect(await outro.p.getByText("atende tudo").count()).toBe(0);
+    expect(await larguraExcedente(outro.p)).toBeLessThanOrEqual(0);
+    await outro.p.screenshot({ path: `${CAPTURAS}/lista.png`, fullPage: true });
+    await outro.p.getByRole("button", { name: "Guardar os 2 nos meus favoritos" }).click();
+    await outro.p.waitForURL(/\/favoritos$/);
+    await expect.poll(() => outro.p.locator("h1").innerText(), { timeout: 30_000 }).toBe("2 imóveis guardados");
+    expect(await outro.p.getByLabel(/Anotação sobre/).first().inputValue()).toBe("");
+    expect([...erros, ...outro.erros]).toEqual([]);
+    await outro.p.context().close();
+  });
+});
 describe("Quanto vale", () => {
   it("abre com o aviso de dado fictício e dá uma faixa para um pedido comum", async () => {
     const { p, erros } = await pagina();
@@ -178,7 +225,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");

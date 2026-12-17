@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { fontePadrao } from "@/nucleo/fontes";
-import { idsParaComparar } from "@/nucleo/comparar";
+import { codigosDoEndereco } from "@/nucleo/codigos";
 import { Simulador } from "./Simulador";
 
 export const metadata: Metadata = {
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 // /financiamento?id=F0001 já traz o preço do anúncio (o endereço leva só o código do anúncio).
 export default async function Financiamento({ searchParams }: { searchParams: Promise<{ id?: string | string[] }> }) {
-  const [id] = idsParaComparar((await searchParams).id);
+  const [id] = codigosDoEndereco((await searchParams).id, 1);
   const i = id ? await (await fontePadrao()).porId(id) : null;
   const doAnuncio = i && i.intencao === "comprar" ? i : null;
   return (

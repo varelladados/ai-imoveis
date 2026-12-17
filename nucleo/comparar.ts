@@ -1,6 +1,7 @@
 // Comparar imóveis lado a lado: uma linha por característica, uma coluna por imóvel.
 // Só organiza o que o anúncio informa; o que ele não informa aparece como "não informa".
 import { custoMensal } from "./aderencia";
+import { codigosDoEndereco } from "./codigos";
 import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "./texto";
 import type { Imovel } from "./tipos";
 
@@ -18,15 +19,7 @@ export interface Comparacao {
 }
 
 // Os códigos que vieram no endereço: sem repetidos, só o formato de código, no máximo MAX_COMPARAR.
-export function idsParaComparar(bruto: string | string[] | undefined): string[] {
-  const texto = Array.isArray(bruto) ? bruto.join(",") : bruto ?? "";
-  const vistos: string[] = [];
-  for (const id of texto.split(",").map((s) => s.trim())) {
-    if (/^[A-Za-z0-9-]{1,40}$/.test(id) && !vistos.includes(id)) vistos.push(id);
-    if (vistos.length === MAX_COMPARAR) break;
-  }
-  return vistos;
-}
+export const idsParaComparar = (bruto: string | string[] | undefined): string[] => codigosDoEndereco(bruto, MAX_COMPARAR);
 
 const menores = (nums: (number | null)[]): number[] | undefined => {
   const validos = nums.filter((n): n is number => n != null);

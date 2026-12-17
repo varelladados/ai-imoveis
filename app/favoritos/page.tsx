@@ -5,6 +5,8 @@ import type { ImovelResumo } from "@/nucleo/tipos";
 import { guardado } from "../lib/guardado";
 import { Cartao, useFavoritos } from "../lib/Cartao";
 import { MAX_COMPARAR } from "@/nucleo/comparar";
+import { caminhoDaLista, MAX_LISTA } from "@/nucleo/codigos";
+import { Compartilhar } from "../lib/Compartilhar";
 
 export default function Favoritos() {
   const { fav, alternar, anotar } = useFavoritos();
@@ -59,6 +61,12 @@ export default function Favoritos() {
           paraComparar.length >= 2
             ? <Link className="botao" style={{ marginTop: 16 }} href={`/comparar?ids=${paraComparar.join(",")}`}>Comparar {paraComparar.length} lado a lado</Link>
             : <p className="sub" style={{ marginTop: 16 }}>Marque "comparar" em dois a {MAX_COMPARAR} imóveis para vê-los lado a lado.</p>
+        )}
+        {visiveis.length > 0 && (
+          <>
+            <Compartilhar caminho={caminhoDaLista(visiveis.map((i) => i.id))} titulo="Imóveis que separei no AÍ! Imóveis" rotulo="Compartilhar a lista" />
+            <p className="sub">O link leva só os códigos dos anúncios{visiveis.length > MAX_LISTA ? ` (os primeiros ${MAX_LISTA})` : ""}; suas anotações não vão junto.</p>
+          </>
         )}
         {ausentes.length > 0 && <p className="sub" style={{ marginTop: 12 }}>{ausentes.length} favorito(s) saíram da base e não aparecem mais.</p>}
         {itens?.length === 0 && <p className="vazio">Nada guardado ainda. Na lista de resultados, toque no coração de um imóvel.</p>}
