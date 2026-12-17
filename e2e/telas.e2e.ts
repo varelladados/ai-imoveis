@@ -89,6 +89,39 @@ describe("página do imóvel fictício (ajuste do contato)", () => {
   });
 });
 
+describe("comparar lado a lado", () => {
+  it("dos favoritos, marca e abre a tabela com o menor valor em destaque", async () => {
+    const { p, erros } = await pagina();
+    await p.addInitScript(() => {
+      if (!localStorage.getItem("ai.favoritos")) localStorage.setItem("ai.favoritos", JSON.stringify({
+        F0002: { nota: "", em: "2026-12-17T00:00:00Z" }, F0004: { nota: "", em: "2026-12-17T00:00:00Z" }, F0006: { nota: "", em: "2026-12-17T00:00:00Z" },
+      }));
+    });
+    await p.goto("/favoritos");
+    await p.getByRole("link", { name: "Comparar 3 lado a lado" }).waitFor({ timeout: 30_000 });
+    await p.getByRole("checkbox").nth(2).uncheck();
+    await p.getByRole("link", { name: "Comparar 2 lado a lado" }).click();
+    await p.waitForURL(/\/comparar\?ids=F\d{4},F\d{4}$/); // a ordem é a dos cartões (aderência)
+    expect(await p.locator("h1").innerText()).toBe("2 imóveis lado a lado");
+    expect(await p.locator(".comparar thead th").count()).toBe(3);
+    expect(await p.locator(".comparar td.menor").count()).toBeGreaterThan(0);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/comparar.png`, fullPage: true });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("aluguel com venda avisa; um só pede mais; código inválido é ignorado", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/comparar?ids=F0001,F0002");
+    expect(await p.locator(".nota-alerta").innerText()).toContain("mistura aluguel e venda");
+    expect(await p.locator(".comparar td.menor").count()).toBe(0);
+    await p.goto("/comparar?ids=F0001,%3Cscript%3E");
+    expect(await p.locator("h1").innerText()).toBe("Escolha pelo menos dois imóveis");
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
 describe("Quanto vale", () => {
   it("abre com o aviso de dado fictício e dá uma faixa para um pedido comum", async () => {
     const { p, erros } = await pagina();
@@ -105,7 +138,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");

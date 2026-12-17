@@ -115,3 +115,21 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .qv-erro { color: var(--alerta); margin: 12px 0 0; }
 .qv-legal { margin-top: 24px; font-size: .82rem; color: var(--tinta-2); }
 .qv-legal p { margin: 0 0 6px; }
+
+/* comparar imóveis: a tabela rola de lado dentro da caixa; a página nunca */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nota-alerta { background: var(--alerta-suave); color: var(--tinta); border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: .92rem; }
+.pagina { min-width: 0; } /* item flexível: sem isto, a tabela larga empurra a página */
+.comparar { overflow-x: auto; position: relative; margin-top: 14px; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); }
+.comparar table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 520px; font-size: .9rem; }
+.comparar th, .comparar td { padding: 9px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--linha); }
+.comparar tr:last-child th, .comparar tr:last-child td { border-bottom: 0; }
+.comparar thead th { font-size: .88rem; }
+.comparar thead th a { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.comparar thead th small { display: block; color: var(--tinta-2); font-weight: 400; margin-top: 2px; }
+.comparar tbody th { color: var(--tinta-2); font-weight: 500; white-space: nowrap; }
+.comparar th:first-child { position: sticky; left: 0; background: var(--papel); z-index: 1; }
+.comparar td.menor { background: var(--marca-suave); font-weight: 700; }
+.comparar td.falta { color: var(--tinta-2); font-style: italic; }
+.comparar-marca { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .88rem; color: var(--tinta-2); }
+.comparar-marca input { width: 18px; height: 18px; accent-color: var(--marca); }

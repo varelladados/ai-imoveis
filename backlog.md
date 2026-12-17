@@ -53,7 +53,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Mapa: busca e página do imóvel
 - [ ] Voz no chat
 - [ ] Compartilhar imóvel e lista de favoritos
-- [ ] Comparar imóveis lado a lado
+- [x] Comparar imóveis lado a lado. Feito em 2026-12-17: nos favoritos, "comparar" em dois a quatro imóveis abre `/comparar?ids=…` (o endereço leva só os códigos dos anúncios); a tabela tem uma linha por característica, destaca o menor preço, custo e R$/m², diz "não informa" no que o anúncio não traz e avisa quando a lista mistura aluguel e venda. Regra em `nucleo/comparar.ts` (6 testes em `testes/comparar.test.ts`) e 2 testes de ponta a ponta
 - [ ] Histórico de conversas
 - [ ] Primeira fonte real pela `PropertySource`
 - [ ] Simulação de financiamento
