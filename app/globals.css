@@ -133,3 +133,21 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .comparar td.falta { color: var(--tinta-2); font-style: italic; }
 .comparar-marca { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: .88rem; color: var(--tinta-2); }
 .comparar-marca input { width: 18px; height: 18px; accent-color: var(--marca); }
+/* simulação de financiamento */
+.fin-campos { display: grid; gap: 10px; margin-top: 14px; }
+.fin-campos label { display: grid; gap: 4px; font-size: .9rem; color: var(--tinta-2); }
+.fin-campos input { font: inherit; color: var(--tinta); background: var(--papel); border: 1.5px solid var(--linha); border-radius: 12px; padding: 10px 12px; min-height: 46px; }
+.fin-campos input:focus-visible { outline: 2px solid var(--marca); outline-offset: 1px; }
+.fin-faltas { color: var(--alerta); font-size: .9rem; padding-left: 20px; }
+.fin-financiado { margin: 16px 0 8px; }
+.fin-sistemas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.fin-sistema { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 14px; }
+.fin-sistema h2 { font-size: 1.05rem; margin: 0; }
+.fin-sistema .sub { margin: 2px 0 8px; font-size: .85rem; }
+.fin-sistema dl { margin: 0; display: grid; gap: 6px; }
+.fin-sistema dl div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--linha); padding-top: 6px; }
+.fin-sistema dt { color: var(--tinta-2); }
+.fin-sistema dd { margin: 0; font-weight: 700; text-align: right; }
+.fin-premissas { margin-top: 22px; font-size: .9rem; }
+.fin-premissas h2 { font-size: 1rem; margin: 0 0 6px; }
+.fin-premissas ul { padding-left: 20px; margin: 0; display: grid; gap: 6px; color: var(--tinta-2); }

@@ -122,6 +122,46 @@ describe("comparar lado a lado", () => {
     await p.context().close();
   });
 });
+describe("simulação de financiamento", () => {
+  it("do imóvel à venda, traz o preço, calcula SAC e Price e não manda nem guarda nada", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/imovel/F0001");
+    await p.getByRole("link", { name: "Simular financiamento" }).click();
+    await p.waitForURL(/\/financiamento\?id=F0001$/);
+    expect(await p.getByLabel("Valor do imóvel (R$)").inputValue()).toBe("3.575.000");
+    expect(await p.locator(".fin-sistema").count()).toBe(0); // sem juros, sem conta
+    await p.waitForLoadState("networkidle");
+    const pedidos: string[] = [];
+    p.on("request", (r) => pedidos.push(r.url()));
+    const guardadoAntes = await p.evaluate(() => JSON.stringify(localStorage));
+    await p.getByLabel("Entrada (R$)").fill("715.000");
+    await p.getByLabel("Prazo (meses)").fill("360");
+    await p.getByLabel(/Juros ao ano/).fill("12,682503");
+    await p.locator(".fin-sistema").first().waitFor();
+    expect(await p.locator(".fin-financiado").innerText()).toContain("R$ 2.860.000");
+    expect(await p.locator(".fin-financiado").innerText()).toContain("1% ao mês");
+    expect(await p.getByRole("region", { name: "Price" }).innerText()).toMatch(/Parcela\s+R\$ 29\.4\d\d,\d\d/);
+    expect(pedidos).toEqual([]);
+    expect(await p.evaluate(() => JSON.stringify(localStorage))).toBe(guardadoAntes);
+    expect(await p.locator(".fin-premissas").innerText()).toContain("Não entram");
+    await p.getByLabel("Entrada (R$)").fill("4.000.000");
+    expect(await p.locator(".fin-faltas").innerText()).toContain("A entrada precisa ser menor");
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.getByLabel("Entrada (R$)").fill("715.000");
+    await p.screenshot({ path: `${CAPTURAS}/financiamento.png`, fullPage: true });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("imóvel para alugar não tem o botão; a página sozinha começa vazia", async () => {
+    const { p } = await pagina();
+    await p.goto("/imovel/F0002");
+    expect(await p.getByRole("link", { name: "Simular financiamento" }).count()).toBe(0);
+    await p.goto("/financiamento?id=F0002");
+    expect(await p.getByLabel("Valor do imóvel (R$)").inputValue()).toBe("");
+    await p.context().close();
+  });
+});
 describe("Quanto vale", () => {
   it("abre com o aviso de dado fictício e dá uma faixa para um pedido comum", async () => {
     const { p, erros } = await pagina();
@@ -138,7 +178,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");

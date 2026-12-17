@@ -56,7 +56,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [x] Comparar imóveis lado a lado. Feito em 2026-12-17: nos favoritos, "comparar" em dois a quatro imóveis abre `/comparar?ids=…` (o endereço leva só os códigos dos anúncios); a tabela tem uma linha por característica, destaca o menor preço, custo e R$/m², diz "não informa" no que o anúncio não traz e avisa quando a lista mistura aluguel e venda. Regra em `nucleo/comparar.ts` (6 testes em `testes/comparar.test.ts`) e 2 testes de ponta a ponta
 - [ ] Histórico de conversas
 - [ ] Primeira fonte real pela `PropertySource`
-- [ ] Simulação de financiamento
+- [x] Simulação de financiamento. Feito em 2026-12-17: `/financiamento` (e o botão "Simular financiamento" na página de imóvel à venda, que traz o preço pelo código do anúncio). Conta só no navegador, SAC e Price lado a lado; os juros são sempre os que a pessoa digita (taxa efetiva ao ano, convertida na mensal equivalente), sem taxa sugerida; nada é enviado nem guardado. As premissas ficam escritas na tela, inclusive o que não entra (seguros, TR, ITBI, registro, tarifas). Regra em `nucleo/financiamento.ts` (7 testes, conferidos com exemplos feitos à mão) e 2 testes de ponta a ponta, que conferem que nenhum pedido sai e nada é gravado enquanto se digita
 - [ ] Pedido de visita pelo WhatsApp
 - [ ] Métricas de funil
 

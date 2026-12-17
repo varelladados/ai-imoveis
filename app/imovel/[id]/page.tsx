@@ -47,6 +47,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         </div>
         <p className="sub">Anunciante: {i.anunciante}. O que não aparece acima o anúncio não informa.</p>
         <Guardar id={i.id} />
+        {!aluguel && <Link className="botao claro" href={`/financiamento?id=${i.id}`}>Simular financiamento</Link>}
         {contato.tipo === "anuncio" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Ver o anúncio original</a>}
         {contato.tipo === "whatsapp" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>}
         {i.fonte === "seed" && <p className="aviso">Demonstração: este imóvel é fictício e não tem contato.</p>}
