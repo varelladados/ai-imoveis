@@ -44,7 +44,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] LGPD: consentimento e apagar tudo
 - [ ] Pergunta por ganho de informação, com medição
 - [ ] PWA completo: ícones, offline, instalação
-- [ ] Testes de ponta a ponta no navegador
+- [x] Testes de ponta a ponta no navegador. Feito em 2026-12-17: `npm run e2e` monta o app (`next build` + `next start` na porta 3218, prioridade baixa) e abre as telas no Chrome já instalado, sem janela e sem GPU, pelo `playwright-core` (dependência de desenvolvimento, não baixa navegador). Cobre conversa, resultados, favoritos com anotação, página do imóvel fictício sem WhatsApp, 404, Quanto vale, tema escuro, tela larga, nada passando da largura, manifesto e ícones, o 429 na tela e o `AGENTS.md` intacto. Capturas em `e2e/.capturas/` (fora do git). O `next dev` não serve para isso: com Turbopack, num navegador sem janela, recarrega a página sem parar (`HMR hash mismatch`)
 - [ ] Fonte privada visível só para o admin logado
 
 ## MVP 3: paridade e dado real (0.4.0)
