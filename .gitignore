@@ -30,3 +30,6 @@ next-env.d.ts
 *.tsbuildinfo
 
 .vercel
+
+# capturas dos testes de ponta a ponta
+e2e/.capturas/

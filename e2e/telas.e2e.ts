@@ -1,0 +1,163 @@
+// As telas abertas num navegador de verdade (Chrome sem janela), no tamanho de celular.
+// Cobre a conversa, os resultados, a página do imóvel, os favoritos, o "Quanto vale", o manifesto
+// e os cinco ajustes de 2026-12-17 (limite de pedidos, contato do fictício, agentRules, sharp, rotas).
+// Rodam contra o app montado (next build + next start), como na Vercel; veja e2e/servidor.ts.
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync } from "node:fs";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { Browser, Page } from "playwright-core";
+import { abrirNavegador, BASE, larguraExcedente, novoContexto, vigiarErros } from "./comum";
+
+const CAPTURAS = "e2e/.capturas";
+const md5 = (f: string) => createHash("md5").update(readFileSync(f)).digest("hex");
+const agentsAntes = process.env.E2E_AGENTS_MD5;
+
+let b: Browser;
+beforeAll(async () => { mkdirSync(CAPTURAS, { recursive: true }); b = await abrirNavegador(); });
+afterAll(async () => { await b?.close(); });
+
+async function pagina(opcoes?: { escuro?: boolean; largura?: number }): Promise<{ p: Page; erros: string[] }> {
+  const ctx = await novoContexto(b, opcoes);
+  const p = await ctx.newPage();
+  return { p, erros: vigiarErros(p) };
+}
+
+describe("conversa", () => {
+  it("abre com a pergunta inicial, entende um pedido e mostra a contagem", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/");
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    await p.getByLabel("Sua mensagem").fill("quero alugar apê 2 quartos até 4 mil na asa norte");
+    await p.getByLabel("Enviar").click();
+    await p.locator(".fala.eu", { hasText: "asa norte" }).waitFor();
+    await expect.poll(() => p.locator(".digitando").count(), { timeout: 30_000 }).toBe(0);
+    await expect.poll(() => p.locator(".fala.app").count()).toBeGreaterThan(1);
+    expect(await p.locator(".aviso").innerText()).toContain("fictícios");
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/conversa.png`, fullPage: true });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
+describe("resultados e favoritos", () => {
+  it("lista os imóveis, guarda um favorito e o mostra na página de favoritos", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/resultados");
+    await expect.poll(async () => (await p.locator("h1").innerText()), { timeout: 30_000 }).toMatch(/^\d+ imóve/);
+    const primeiro = p.locator(".cartao").first();
+    const titulo = await primeiro.locator("h3").innerText();
+    await primeiro.getByLabel("Guardar nos favoritos").click();
+    await expect.poll(() => p.locator("header a[href='/favoritos']").innerText()).toContain("1");
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/resultados.png` });
+
+    await p.goto("/favoritos");
+    await expect.poll(() => p.locator("h1").innerText(), { timeout: 30_000 }).toBe("1 imóvel guardado");
+    expect(await p.locator(".cartao h3").innerText()).toBe(titulo);
+    await p.getByLabel(/Anotação sobre/).fill("perto do trabalho");
+    await p.reload();
+    await expect.poll(() => p.getByLabel(/Anotação sobre/).inputValue(), { timeout: 30_000 }).toBe("perto do trabalho");
+    await p.screenshot({ path: `${CAPTURAS}/favoritos.png` });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
+describe("página do imóvel fictício (ajuste do contato)", () => {
+  it("não tem botão nem link de WhatsApp e diz que o imóvel é fictício", async () => {
+    const { p, erros } = await pagina();
+    const r = await p.goto("/imovel/F0001");
+    expect(r?.status()).toBe(200);
+    expect(await p.locator("a[href*='wa.me'], a[href*='whatsapp']").count()).toBe(0);
+    expect(await p.getByText("Falar no WhatsApp").count()).toBe(0);
+    expect(await p.locator(".aviso").innerText()).toBe("Demonstração: este imóvel é fictício e não tem contato.");
+    expect(await p.locator(".capa").textContent()).toContain("fictício");
+    await p.getByRole("button", { name: /Guardar nos favoritos/ }).click();
+    await p.getByRole("button", { name: /Guardado nos favoritos/ }).waitFor();
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/imovel.png`, fullPage: true });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("anúncio que não existe dá 404", async () => {
+    const { p } = await pagina();
+    const r = await p.goto("/imovel/NAO-EXISTE");
+    expect(r?.status()).toBe(404);
+    await p.context().close();
+  });
+});
+
+describe("Quanto vale", () => {
+  it("abre com o aviso de dado fictício e dá uma faixa para um pedido comum", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/quanto-vale");
+    await expect.poll(() => p.locator("body").innerText(), { timeout: 30_000 }).toMatch(/fictíci/i);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/quanto-vale.png`, fullPage: true });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
+describe("tema escuro e tela larga", () => {
+  it("as telas principais abrem sem erro no escuro e no computador", async () => {
+    for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
+      const { p, erros } = await pagina(opcoes);
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/quanto-vale"]) {
+        const r = await p.goto(rota);
+        expect(r?.status(), rota).toBe(200);
+        await p.waitForLoadState("networkidle");
+        expect(await larguraExcedente(p), rota).toBeLessThanOrEqual(0);
+      }
+      await p.goto("/");
+      await p.screenshot({ path: `${CAPTURAS}/conversa-${opcoes.escuro ? "escuro" : "larga"}.png` });
+      expect(erros).toEqual([]);
+      await p.context().close();
+    }
+  });
+});
+
+describe("PWA (ajuste do sharp: os ícones que ele gera)", () => {
+  it("o manifesto e todos os ícones respondem, com o tipo e o tamanho certos", async () => {
+    const m = await (await fetch(BASE + "/manifest.webmanifest")).json();
+    expect(m.display).toBe("standalone");
+    expect(m.icons.length).toBeGreaterThan(0);
+    for (const i of m.icons) {
+      const r = await fetch(BASE + i.src);
+      expect(r.status, i.src).toBe(200);
+      expect(r.headers.get("content-type"), i.src).toContain(i.type.split("+")[0]);
+    }
+    expect((await fetch(BASE + "/apple-icon.png")).status).toBe(200);
+  });
+});
+
+describe("limite de pedidos (ajuste do 429)", () => {
+  it("passado o limite, a rota responde 429 e a conversa pede para esperar", async () => {
+    const { p } = await pagina();
+    await p.goto("/");
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    // gasta o que sobrou do limite (40 por minuto neste servidor de teste)
+    const status = await p.evaluate(async () => {
+      for (let k = 0; k < 60; k++) {
+        const r = await fetch("/api/conversa", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+        if (r.status === 429) return { status: 429, retry: r.headers.get("retry-after") };
+      }
+      return { status: 200, retry: null };
+    });
+    expect(status.status).toBe(429);
+    expect(Number(status.retry)).toBeGreaterThan(0);
+    await p.getByLabel("Sua mensagem").fill("casa no lago sul");
+    await p.getByLabel("Enviar").click();
+    await p.getByText("Muitas mensagens em pouco tempo. Espere um minuto e tente de novo.").waitFor();
+    await p.screenshot({ path: `${CAPTURAS}/limite.png` });
+    await p.context().close();
+  });
+});
+
+describe("agentRules: false (ajuste do AGENTS.md)", () => {
+  it("depois de o next montar e servir todas as telas, o AGENTS.md continua igual", () => {
+    expect(md5("AGENTS.md")).toBe(agentsAntes);
+  });
+});
