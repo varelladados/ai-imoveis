@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fontePadrao } from "@/nucleo/fontes";
 import { custoMensal } from "@/nucleo/aderencia";
+import { contatoDoImovel } from "@/nucleo/contato";
 import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "@/nucleo/texto";
 import { Guardar } from "./Guardar";
 
@@ -12,7 +13,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
   const nome = NOME_TIPO[i.tipo];
   const titulo = `${nome[0].toUpperCase()}${nome.slice(1)} · ${i.endereco}`;
   const aluguel = i.intencao === "alugar";
-  const msg = `Olá! Vi no AÍ! Imóveis o anúncio ${i.id} (${titulo}, ${i.bairro}) e queria mais informações.`;
+  const contato = contatoDoImovel(i, `Olá! Vi no AÍ! Imóveis o anúncio ${i.id} (${titulo}, ${i.bairro}) e queria mais informações.`);
   const carac: [string, string][] = [];
   if (i.quartos) carac.push(["Quartos", String(i.quartos)]);
   if (i.suites) carac.push(["Suítes", String(i.suites)]);
@@ -46,10 +47,9 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         </div>
         <p className="sub">Anunciante: {i.anunciante}. O que não aparece acima o anúncio não informa.</p>
         <Guardar id={i.id} />
-        {i.url
-          ? <a className="botao" href={i.url} target="_blank" rel="noopener noreferrer">Ver o anúncio original</a>
-          : <a className="botao" href={`https://wa.me/${i.whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>}
-        {i.fonte === "seed" && <p className="aviso">Demonstração: o número é fictício e não pertence a ninguém.</p>}
+        {contato.tipo === "anuncio" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Ver o anúncio original</a>}
+        {contato.tipo === "whatsapp" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>}
+        {i.fonte === "seed" && <p className="aviso">Demonstração: este imóvel é fictício e não tem contato.</p>}
       </main>
     </>
   );

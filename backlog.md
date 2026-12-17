@@ -72,11 +72,11 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [x] "Abrindo os 1." virou "Abrindo o imóvel." quando o resultado é um só
 - [x] Resultados: aviso e "Tentar de novo" quando a busca falha, em vez de ficar em "Buscando…"
 - [x] `npm run dev` (Next 16) acrescenta um bloco ao `AGENTS.md` a cada execução e deixa o repositório sujo: decidir entre versionar o bloco ou desligar com `agentRules: false` num `next.config`. Feito em 2026-12-17: `next.config.ts` com `agentRules: false`, opção confirmada na documentação do Next 16.4.6 instalado; `next dev` rodou com um agente presente e o `AGENTS.md` ficou intacto
-- [ ] WhatsApp do seed tem formato de celular válido do DF (`55 61 9xxxx-0000`) e a tela diz que "não pertence a ninguém": trocar por número que não exista ou tirar o botão nos fictícios
+- [x] WhatsApp do seed tem formato de celular válido do DF (`55 61 9xxxx-0000`) e a tela diz que "não pertence a ninguém": trocar por número que não exista ou tirar o botão nos fictícios. Feito em 2026-12-17: o botão saiu dos fictícios (`nucleo/contato.ts`, teste em `testes/contato.test.ts`); a página diz "este imóvel é fictício e não tem contato". O número continua no seed, só não vira link
 - [x] `npm run icones` usa `sharp`, que não está no `package.json` (só funciona por vir junto com o `next`): declarar em `devDependencies`. Feito em 2026-12-17: `sharp` `^0.35.5`, a mesma versão que o `next` já instalava
 - [x] Limite de pedidos por IP em `/api/conversa` antes de ligar `AI_PROVIDER` com chave paga (hoje a rota é aberta). Feito em 2026-12-17 (`app/lib/limite.ts`, teste em `testes/limite.test.ts`): 30 mensagens por IP por minuto, ajustável por `LIMITE_CONVERSA_POR_MINUTO` (0 desliga); passou disso, 429 e a tela pede para esperar um minuto. **Limite da solução:** a conta fica na memória de cada instância; na Vercel cada instância e cada região contam por si e zeram quando a instância esfria, então o teto real pode ser algumas vezes 30. É freio contra abuso simples, não cota exata; para cota exata, um contador compartilhado (banco ou KV), que é serviço externo
 - [ ] `AGENTS.md` e `docs/decisoes.md` dizem "repositório público" e o GitHub confirma (`PUBLIC`): conferir se é isso mesmo que o dono quer hoje
-- [ ] Testes das rotas `api/conversa` e `api/buscar` (hoje só o núcleo é testado)
+- [x] Testes das rotas `api/conversa` e `api/buscar` (hoje só o núcleo é testado). Feito em 2026-12-17: `testes/rota-conversa-buscar.test.ts` (aceita, recusa, devolve o mesmo que o núcleo)
 
 ## Ideias que chegaram do trem
 
