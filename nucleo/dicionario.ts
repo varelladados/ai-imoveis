@@ -1,7 +1,8 @@
-// Lê config/dicionario/termos.json e prepara a busca por forma de superfície.
+// Lê config/dicionario/termos.json e config/vibes.json e prepara a busca por forma de superfície.
 import bruto from "../config/dicionario/termos.json";
 import type { Op, Peso } from "./tipos";
 import { normalizar } from "./texto";
+import { PREFIXO_VIBE, VIBES } from "./vibes";
 
 export interface OpcaoAmbigua { rotulo: string; ops: Op[] }
 export interface Entrada {
@@ -12,7 +13,11 @@ export interface Entrada {
 }
 export interface Forma { forma: string; entrada: Entrada }
 
-export const ENTRADAS = (bruto as any).termos as Entrada[];
+// Vibe entra como "seria bom": ordena os resultados sem esconder imóvel, a não ser que a pessoa exija.
+export const ENTRADAS: Entrada[] = [
+  ...((bruto as any).termos as Entrada[]),
+  ...VIBES.map((x): Entrada => ({ t: x.t, v: x.v, r: "popular", k: "attr", chave: PREFIXO_VIBE + x.id, val: true, peso: "desejavel" })),
+];
 
 // formas mais longas primeiro: "varanda gourmet" ganha de "varanda"
 export const FORMAS: Forma[] = ENTRADAS

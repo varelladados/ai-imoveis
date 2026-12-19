@@ -1,0 +1,25 @@
+{
+  "_leia_me": "Tags de 'vibe': o jeito de falar de quem procura (v = sinônimos) ligado ao que o anúncio informa (sinais). Editável à mão. A tag vale quando pelo menos 'minimo' sinais são verdade; se o que falta é informação, o app diz que o anúncio não informa. Sinal: 'attr' é atributo do imóvel (val: valores aceitos; max: teto), 'campo' é número da ficha (min/max). Só entra tag que algum dado sustenta: 'silencioso' e 'vizinhança boa' ficam de fora até o anúncio informar.",
+  "vibes": [
+    { "id": "receber", "t": "espaço para receber", "v": ["receber amigos", "receber os amigos", "receber visitas", "receber gente", "receber a família", "gosto de receber", "reunir os amigos", "reunir a família", "fazer festa", "dar festa", "churrasco com os amigos", "fazer churrasco"], "minimo": 1,
+      "sinais": [{ "attr": "varanda_gourmet", "val": [true] }, { "attr": "churrasqueira", "val": [true] }] },
+    { "id": "sol", "t": "luz do sol", "v": ["ensolarado", "ensolarada", "bastante sol", "muito sol", "que bata sol", "luz natural", "muita luz", "bem iluminado", "bem iluminada", "iluminado", "iluminada", "claridade"], "minimo": 1,
+      "sinais": [{ "attr": "posicao_solar", "val": ["nascente", "poente", "norte"] }] },
+    { "id": "arejado", "t": "ambiente arejado", "v": ["arejado", "arejada", "bem arejado", "bem arejada", "ventilado", "ventilada", "fresquinho", "fresquinha", "que corra vento"], "minimo": 1,
+      "sinais": [{ "attr": "vazado", "val": [true] }] },
+    { "id": "pronto", "t": "tudo pronto para morar", "v": ["pronto para morar", "pronta para morar", "pronto pra morar", "pronta pra morar", "é só entrar", "só entrar e morar", "chegar e morar", "sem obra", "sem precisar de reforma"], "minimo": 2,
+      "sinais": [{ "attr": "reformado", "val": [true] }, { "attr": "armarios", "val": [true] }, { "attr": "mobilia", "val": ["sim", "semi"] }] },
+    { "id": "familia", "t": "espaço para a família", "v": ["para a família", "para família", "pra família", "família grande", "família com filhos", "para as crianças", "pras crianças", "crianças", "tenho filhos", "temos filhos"], "minimo": 2,
+      "sinais": [{ "campo": "quartos", "min": 3 }, { "campo": "area", "min": 90 }, { "attr": "quintal", "val": [true] }] },
+    { "id": "trabalho", "t": "canto para trabalhar em casa", "v": ["home office", "homeoffice", "trabalho de casa", "trabalho em casa", "trabalhar de casa", "trabalhar em casa", "quarto para escritório", "espaço para escritório"], "minimo": 1,
+      "sinais": [{ "campo": "quartos", "min": 3 }, { "attr": "dce", "val": [true] }] },
+    { "id": "sem_carro", "t": "rotina sem carro", "v": ["não tenho carro", "não dirijo", "sem depender de carro", "sem precisar de carro", "viver sem carro", "ando de metrô", "vou de metrô", "uso metrô"], "minimo": 1,
+      "sinais": [{ "attr": "metro_m", "max": 800 }] },
+    { "id": "seguranca", "t": "mais segurança", "v": ["segurança", "lugar seguro", "prédio seguro", "condomínio seguro", "me sentir seguro", "me sentir segura"], "minimo": 1,
+      "sinais": [{ "attr": "portaria_24h", "val": [true] }, { "attr": "condominio_fechado", "val": [true] }] },
+    { "id": "lazer", "t": "lazer em casa", "v": ["área de lazer", "lazer completo", "prédio com lazer", "condomínio com lazer", "cara de clube", "condomínio clube"], "minimo": 2,
+      "sinais": [{ "attr": "piscina", "val": [true] }, { "attr": "academia", "val": [true] }, { "attr": "churrasqueira", "val": [true] }] },
+    { "id": "compacto", "t": "jeito compacto", "v": ["compacto", "compacta", "aconchegante", "pequenininho", "pequenininha", "fácil de limpar", "só para dormir", "só pra dormir"], "minimo": 1,
+      "sinais": [{ "campo": "area", "max": 45 }] }
+  ]
+}

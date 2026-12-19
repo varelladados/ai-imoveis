@@ -88,6 +88,11 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .caracteristicas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
 .caracteristicas div { background: var(--papel); border: 1px solid var(--linha); border-radius: 12px; padding: 9px 12px; font-size: .9rem; }
 .caracteristicas small { display: block; color: var(--tinta-2); font-size: .76rem; }
+.combina { margin: 16px 0; }
+.combina h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.combina ul { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.combina li { background: var(--marca-suave); border-radius: 12px; padding: 9px 12px; font-size: .9rem; }
+.combina small { display: block; color: var(--tinta-2); }
 .botao { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 50px; border-radius: 14px; background: var(--marca); color: var(--marca-tinta); font-weight: 700; margin-top: 10px; }
 .botao.claro { background: var(--papel); color: var(--tinta); border: 1.5px solid var(--linha); }
 .nota-fav { width: 100%; margin-top: 8px; font: inherit; color: inherit; background: var(--fundo); border: 1px solid var(--linha); border-radius: 10px; padding: 8px 10px; min-height: 40px; }

@@ -40,6 +40,30 @@ describe("conversa", () => {
   });
 });
 
+describe("busca por vibe", () => {
+  it("a frase vira tag na ficha, os resultados dizem em que se basearam, e a página do imóvel mostra as tags", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/");
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    await p.getByLabel("Sua mensagem").fill("comprar casa no lago sul, sem teto, 3 quartos, gosto de receber os amigos");
+    await p.getByLabel("Enviar").click();
+    await p.locator(".fala.app", { hasText: "espaço para receber (seria bom)" }).waitFor({ timeout: 30_000 });
+    await p.goto("/resultados");
+    await p.getByRole("button", { name: "Tirar espaço para receber (seria bom)" }).waitFor();
+    await p.locator(".etiqueta", { hasText: "espaço para receber: " }).first().waitFor();
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/vibe-resultados.png` });
+
+    await p.goto("/imovel/F0001");
+    const combina = p.getByRole("region", { name: "Combina com quem procura" });
+    expect(await combina.locator("li").first().innerText()).toMatch(/espaço para receber\s+varanda gourmet, churrasqueira/);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/vibe-imovel.png`, fullPage: true });
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("buscas anteriores", () => {
   const dizer = async (p: Page, texto: string) => {
     await p.getByLabel("Sua mensagem").fill(texto);

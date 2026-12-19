@@ -1,5 +1,6 @@
 // Filtro, pontuação, etiquetas e filtros dinâmicos. Tudo determinístico, sem IA.
 import type { Imovel, PerfilDeBusca, ImovelResumo, ValorAtributo } from "./tipos";
+import { atendeVibe, ehVibe, motivosDaVibe } from "./vibes";
 import { brl, normalizar, rotuloAtributo, ROTULOS, NOME_TIPO } from "./texto";
 
 export function custoMensal(i: Imovel) { return i.preco + i.condominio + i.iptu; }
@@ -10,6 +11,7 @@ export function precoComparado(i: Imovel, p: PerfilDeBusca) {
 
 // true = tem; false = não tem; null = o anúncio não informa
 export function atende(i: Imovel, chave: string, valor: ValorAtributo): boolean | null {
+  if (ehVibe(chave)) { const r = atendeVibe(i, chave); return r === null ? null : r === valor; }
   const a = i.atributos;
   if (chave === "terreo") return a.andar === undefined ? null : a.andar === 0;
   if (chave === "andar_min") return a.andar === undefined ? null : Number(a.andar) >= Number(valor);
@@ -60,12 +62,16 @@ export interface Avaliado { imovel: Imovel; aderencia: number; etiquetas: string
 export function avaliar(i: Imovel, p: PerfilDeBusca): Avaliado {
   const desej = p.atributos.filter((a) => a.peso === "desejavel");
   const etiquetas: string[] = [];
+  const vibes = p.atributos.filter((a) => ehVibe(a.chave) && a.peso !== "excluir" && atende(i, a.chave, a.valor) === true)
+    .map((a) => `${rotuloAtributo(a.chave, a.valor)}: ${motivosDaVibe(i, a.chave).join(", ")}`);
   let tem = 0;
   for (const a of desej) {
     const r = atende(i, a.chave, a.valor);
     if (r === true) tem++;
+    else if (ehVibe(a.chave)) etiquetas.push(r === null ? `não informa sobre ${rotuloAtributo(a.chave, a.valor)}` : `sem sinal de ${rotuloAtributo(a.chave, a.valor)}`);
     else etiquetas.push(r === null ? `não informa ${ROTULOS[a.chave] ?? a.chave}` : `sem ${rotuloAtributo(a.chave, a.valor)}`);
   }
+  etiquetas.push(...vibes); // a pessoa pediu uma vibe: diz em que o app se baseou
   let pontos = 60 + (desej.length ? (tem / desej.length) * 30 : 30);
   if (p.orcamento.max != null) {
     const folga = p.orcamento.max - precoComparado(i, p);

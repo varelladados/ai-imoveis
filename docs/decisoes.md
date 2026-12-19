@@ -28,3 +28,5 @@ Uma linha por decisão, da mais antiga para a mais nova. Não se apaga linha; de
 | 2026-12-16 | O comparável do "Quanto vale" não devolve o código do imóvel | construção | a tela não usa; com anúncio real, o código levaria ao anúncio |
 | 2026-12-19 | Pergunta de refino: ganho em bits contando "não informa", preferidos do template com peso 1,25 | construção | escolhida por medição simulada entre oito fórmulas; sobra menos imóvel com quase o mesmo número de perguntas; rever com uso real |
 | 2026-12-19 | Histórico de conversas só no aparelho, 20 no máximo; "Nova busca" passa a guardar em vez de apagar | construção | mesmo lugar dos favoritos, sem conta nem envio novo; quem quiser sumir com uma busca apaga na lista |
+| 2026-12-19 | Prompt é arquivo por versão, com sha256 no registro; versão registrada não muda | construção | dá para comparar e voltar atrás sem mexer no código, e mudança acidental quebra o teste |
+| 2026-12-19 | Tag de vibe é deduzida dos dados do anúncio, entra como "seria bom" e sempre diz o motivo | construção | mesma regra de não prometer o que o anúncio não diz; por isso "silencioso" ficou de fora |

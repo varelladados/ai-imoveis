@@ -44,7 +44,7 @@ npm run seed
 | Pasta | O que tem |
 |---|---|
 | `nucleo/` | TypeScript puro, sem tela nem rede: `tipos.ts` (ficha de busca), `fluxo/motor.ts` (máquina de estados), `interpretador/` (regras e IA), `aderencia.ts` (filtro, pontuação, etiquetas, filtros dinâmicos), `fontes/` (`PropertySource`) |
-| `config/` | `dicionario/termos.json`, `templates/templates.json`, `prompts/` (um `.md` por versão, registro em `prompts.json`; versão registrada não muda, cria-se a próxima): editáveis sem mexer no código |
+| `config/` | `dicionario/termos.json`, `vibes.json` (sinônimos e sinais das tags de vibe), `templates/templates.json`, `prompts/` (um `.md` por versão, registro em `prompts.json`; versão registrada não muda, cria-se a próxima): editáveis sem mexer no código |
 | `dados/seed/` | 300 imóveis fictícios, gerados por `scripts/gerar-seed.mjs` |
 | `dados/privado/` | fora do git: a fonte privada do dono, ligada por `AI_FONTE_PRIVADA=1` |
 | `app/` | telas (chat, resultados, imóvel, favoritos) e as rotas `api/conversa` e `api/buscar` |

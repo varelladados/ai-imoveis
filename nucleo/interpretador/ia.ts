@@ -8,6 +8,7 @@ import { z } from "zod";
 import { opSchema, type Op } from "../tipos";
 import { ENTRADAS } from "../dicionario";
 import { normalizar } from "../texto";
+import { ehVibe } from "../vibes";
 import { montarPrompt, versaoAtual } from "../prompts";
 import type { Contexto, Interpretacao, Interpretador } from "./regras";
 
@@ -39,7 +40,7 @@ function limpar(bruto: z.infer<typeof saida>["ops"]): Op[] {
     else if (o.op === "add" && o.caminho && CAMINHOS_ADD.has(o.caminho) && typeof o.valor === "string") {
       if ((o.caminho === "localizacao.bairros" || o.caminho === "localizacao.regioes") && !LUGARES.has(o.valor)) continue;
       ops.push({ op: "add", caminho: o.caminho, valor: o.valor });
-    } else if (o.op === "attr" && o.chave && ATRIBUTOS.has(o.chave) && o.valor != null) ops.push({ op: "attr", chave: o.chave, valor: o.valor, peso: o.peso ?? "obrigatorio" });
+    } else if (o.op === "attr" && o.chave && ATRIBUTOS.has(o.chave) && o.valor != null) ops.push({ op: "attr", chave: o.chave, valor: o.valor, peso: o.peso ?? (ehVibe(o.chave) ? "desejavel" : "obrigatorio") });
     else if (o.op === "rmattr" && o.chave && ATRIBUTOS.has(o.chave)) ops.push({ op: "rmattr", chave: o.chave });
     else if (o.op === "limpar" && o.caminho && (CAMINHOS_SET.has(o.caminho) || CAMINHOS_ADD.has(o.caminho) || o.caminho === "localizacao.referencias")) ops.push({ op: "limpar", caminho: o.caminho });
   }

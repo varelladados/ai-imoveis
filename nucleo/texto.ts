@@ -1,3 +1,5 @@
+import { vibes } from "../config/vibes.json";
+
 export const normalizar = (s: string) =>
   s.toLowerCase().replace(/²/g, "2").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 
@@ -14,6 +16,7 @@ export const ROTULOS: Record<string, string> = {
   condominio_fechado: "condomínio fechado", portaria_24h: "portaria 24h", terreo: "térreo", andar_min: "andar",
   duplex: "duplex", sobre_comercio: "sobre comércio", garantia: "garantia", aceita_financiamento: "aceita financiamento",
   aceita_fgts: "aceita FGTS", aceita_permuta: "aceita permuta", andar: "andar", metro_m: "distância do metrô",
+  ...Object.fromEntries(vibes.map((v) => [`vibe_${v.id}`, v.t])),
 };
 const VALORES: Record<string, string> = {
   sim: "mobiliado", semi: "semimobiliado", nao: "sem mobília", nascente: "sol da manhã", poente: "sol da tarde",

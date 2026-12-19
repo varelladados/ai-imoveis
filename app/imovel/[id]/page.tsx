@@ -4,6 +4,7 @@ import { fontePadrao } from "@/nucleo/fontes";
 import { custoMensal } from "@/nucleo/aderencia";
 import { contatoDoImovel } from "@/nucleo/contato";
 import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "@/nucleo/texto";
+import { tagsDoImovel } from "@/nucleo/vibes";
 import { Guardar } from "./Guardar";
 import { CopiarFicha } from "./CopiarFicha";
 import { fichaParaIA } from "@/nucleo/ficha";
@@ -28,6 +29,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
     else if (typeof v === "boolean") carac.push([ROTULOS[k]?.replace(/^./, (c) => c.toUpperCase()) ?? k, v ? "sim" : "não"]);
     else carac.push([ROTULOS[k]?.replace(/^./, (c) => c.toUpperCase()) ?? k, rotuloAtributo(k, v)]);
   }
+  const tags = tagsDoImovel(i);
   return (
     <>
       <header className="topo">
@@ -49,6 +51,13 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         <div className="caracteristicas">
           {carac.map(([k, v]) => <div key={k}><small>{k}</small>{v}</div>)}
         </div>
+        {tags.length > 0 && (
+          <section className="combina" aria-labelledby="combina">
+            <h2 id="combina">Combina com quem procura</h2>
+            <ul>{tags.map((t) => <li key={t.chave}><strong>{t.rotulo}</strong> <small>{t.motivos.join(", ")}</small></li>)}</ul>
+            <p className="sub">Deduzido do que o anúncio informa.</p>
+          </section>
+        )}
         <p className="sub">Anunciante: {i.anunciante}. O que não aparece acima o anúncio não informa.</p>
         <Guardar id={i.id} />
         <Compartilhar caminho={caminhoDoImovel(i.id)} titulo={` · AÍ! Imóveis`} rotulo="Compartilhar este imóvel" />
