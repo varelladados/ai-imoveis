@@ -82,6 +82,26 @@ describe("interpretador por regras", () => {
     expect(ler("casa sem teto e sem piscina").p.atributos).toEqual([{ chave: "piscina", valor: true, peso: "excluir" }]);
   });
 
+  it.each(["tanto faz onde", "tanto faz o bairro", "em qualquer lugar", "qualquer bairro", "qualquer lugar do DF", "em qualquer região de Brasília", "a localização não importa", "não importa onde", "onde for"])("entende '%s' no meio da frase", (dito) => {
+    const { p } = ler(`alugar apartamento, ${dito}, com varanda, até 3 mil`);
+    expect(p.localizacao).toMatchObject({ qualquer: true, bairros: [], regioes: [], quadras: [] });
+    expect(p).toMatchObject({ intencao: "alugar", tipo: ["apartamento"], orcamento: { max: 3000 } });
+    expect(p.atributos).toEqual([{ chave: "varanda", valor: true, peso: "obrigatorio" }]);
+  });
+
+  it("quem diz um lugar junto quer aquele lugar", () => {
+    expect(ler("apartamento em qualquer lugar do plano piloto").p.localizacao).toMatchObject({ qualquer: false, regioes: ["Plano Piloto"] });
+    expect(ler("tanto faz onde, mas prefiro águas claras").p.localizacao).toMatchObject({ qualquer: false, bairros: ["Águas Claras"] });
+    expect(ler("qualquer lugar perto do metrô").r.ops).toEqual([{ op: "pendente", termo: "perto do metrô" }]);
+    expect(ler("tanto faz varanda").p.localizacao.qualquer).toBe(false);
+  });
+
+  it("'tanto faz onde' tira o bairro dito antes, e um bairro dito depois volta a valer", () => {
+    const solto = ler("agora tanto faz onde", ler("casa no lago sul").p).p;
+    expect(solto.localizacao).toMatchObject({ qualquer: true, bairros: [] });
+    expect(ler("no guará", solto).p.localizacao).toMatchObject({ qualquer: false, bairros: ["Guará"] });
+  });
+
   it("não confunde quartos, área e distância com dinheiro", () => {
     const { p } = ler("2 quartos, 70 m2, 1 vaga, até 4000");
     expect(p.porte.quartos_min).toBe(2);

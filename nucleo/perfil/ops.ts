@@ -24,6 +24,9 @@ export function aplicarOps(perfil: PerfilDeBusca, ops: Op[], origem: Origem = "u
         o[k] = op.valor; p.origem_dos_campos[op.caminho] = origem;
         if (op.caminho === "orcamento.max") p.orcamento.sem_teto = false;
         if (op.caminho === "orcamento.sem_teto" && op.valor === true) { p.orcamento.max = null; delete p.origem_dos_campos["orcamento.max"]; }
+        if (op.caminho === "localizacao.qualquer" && op.valor === true) {
+          for (const c of ["regioes", "bairros", "quadras"] as const) { p.localizacao[c] = []; delete p.origem_dos_campos[`localizacao.${c}`]; }
+        }
         if (op.caminho === "intencao" && op.valor === "comprar") p.orcamento.base = "venda";
         if (op.caminho === "intencao" && op.valor === "alugar" && p.orcamento.base === "venda") p.orcamento.base = null;
       } else if (op.op === "add") {

@@ -119,8 +119,8 @@ describe("10 conversas roteirizadas", () => {
   it("8. busca larga: refina pelo atributo que melhor divide, e respeita o peso escolhido", async () => {
     const s = new Sessao();
     await s.diz("apartamento para alugar, tanto faz onde, sem teto, 1 quarto");
-    expect(s.perfil.orcamento.sem_teto).toBe(true); // já disse na frase: não pergunta o orçamento
-    await s.toca("Tanto faz"); // localização
+    // já disse na frase que onde e quanto tanto faz: não pergunta nenhum dos dois
+    expect(s.perfil).toMatchObject({ localizacao: { qualquer: true }, orcamento: { sem_teto: true } });
     expect(s.estado.no).toBe("PREVIA");
     expect(s.ultima.contagem!).toBeGreaterThan(50);
     await s.toca("É isso");

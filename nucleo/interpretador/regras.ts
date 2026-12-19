@@ -61,6 +61,17 @@ const SEM_TETO = new RegExp([
   String.raw`\b(?:tanto faz|nao importa) o ${DINHEIRO}\b`,
 ].join("|"));
 
+// "tanto faz onde", "qualquer bairro", "a região não importa". "Qualquer lugar do Plano Piloto" e
+// "qualquer lugar perto do metrô" ficam de fora: ali a pessoa disse onde.
+const LUGAR = "(?:lugar|local|localizacao|bairro|regiao|canto)";
+const TODO_O_DF = "(?: (?:de|em) brasilia\\b| (?:do|no) (?:df|distrito federal)\\b)?";
+const QUALQUER_LUGAR = new RegExp([
+  String.raw`\b(?:tanto faz|nao importa|nao faco questao de) (?:onde(?: for| fica| e)?|(?:o |a )?${LUGAR})\b`,
+  String.raw`\b(?:em |no |na )?qualquer ${LUGAR}\b`,
+  String.raw`\b(?:o |a )?${LUGAR} (?:tanto faz|nao importa)\b`,
+  String.raw`\bonde for\b`,
+].map((x) => x + TODO_O_DF + String.raw`(?! (?:de|do|da|dos|das|no|na|em|perto|proximo|ao lado)\b)`).join("|"));
+
 const CUE_EXCLUIR = /(?:\bsem|\bnao quero|\bnada de|\bnao pode ter|\bexceto|\bmenos|\bnao gosto de|\bprefiro sem|\bodeio)\s+(?:\w+\s+){0,2}$/;
 const CUE_REMOVER = /(?:\btanto faz|\bnao precisa(?: de| ter)?|\bnao faco questao(?: de)?|\btira|\bremove|\besquece|\bdeixa pra la)\s+(?:\w+\s+){0,2}$/;
 const CUE_DESEJAVEL_ANTES = /(?:\bse possivel|\bde preferencia|\bpreferencia por|\bprefiro|\bseria bom|\bse tiver|\bse der|\bquem sabe|\btalvez|\bidealmente|\bgostaria(?: de)?|\bqueria|\bum plus)\s+(?:\w+\s+){0,3}$/;
@@ -113,12 +124,15 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Inte
 
   // 3. dinheiro
   const it = ctx.perfil.intencao ?? (/\b(compra|comprar|venda|financ)/.test(t) ? "comprar" : null);
-  // vem antes dos números: se a mesma frase traz um valor ("até 500 mil"), o valor ganha
-  tx.cada(SEM_TETO, (m) => {
-    ops.push({ op: "set", caminho: "orcamento.sem_teto", valor: true });
-    // vira vírgula, senão o "sem" daqui excluiria o que vem depois ("sem teto com piscina")
+  // "sem teto" e "tanto faz onde" vêm antes dos números e dos bairros: se a mesma frase traz um valor
+  // ou um bairro, ele ganha. O trecho vira vírgula, senão o "sem" e o "tanto faz" daqui mudariam o
+  // peso do que vem depois ("sem teto com piscina").
+  const livre = (re: RegExp, caminho: string) => tx.cada(re, (m) => {
+    ops.push({ op: "set", caminho, valor: true });
     t = t.slice(0, m.index) + ",".repeat(m[0].length) + t.slice(m.index + m[0].length);
   });
+  livre(SEM_TETO, "orcamento.sem_teto");
+  livre(QUALQUER_LUGAR, "localizacao.qualquer");
   tx.cada(new RegExp(String.raw`\b(?:entre|de)\s*(?:r\$\s*)?${NUM}\s*(?:e|a|ate)\s*(?:r\$\s*)?${NUM}${NAO_E_DINHEIRO}`), (m) => {
     const u1 = m[2] ?? (parseFloat(m[1].replace(",", ".")) < 1000 ? m[4] : undefined);
     ops.push({ op: "set", caminho: "orcamento.min", valor: valor(m[1], u1, it) }, { op: "set", caminho: "orcamento.max", valor: valor(m[3], m[4], it) });
