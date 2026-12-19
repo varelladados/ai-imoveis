@@ -26,6 +26,10 @@ export default function Chat() {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ mensagem: e.mensagem, escolha: e.escolha, perfil: s.perfil, estado: s.estado, memorias: s.memorias }),
       });
+      if (resp.status === 429) {
+        s.falas = [...s.falas, { de: "app", bloco: { texto: "Muitas mensagens em pouco tempo. Espere um minuto e tente de novo." } }];
+        setFalas(s.falas); return;
+      }
       if (!resp.ok) throw new Error(String(resp.status));
       const r = (await resp.json()) as RespostaConversa;
       s.perfil = r.perfil; s.estado = r.estado;

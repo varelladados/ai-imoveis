@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { RegistrarSW } from "./lib/RegistrarSW";
 
 export const metadata: Metadata = {
   title: "AÍ! Imóveis",
@@ -15,7 +16,7 @@ export const viewport: Viewport = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body><div className="moldura">{children}</div></body>
+      <body><div className="moldura">{children}</div><RegistrarSW /></body>
     </html>
   );
 }

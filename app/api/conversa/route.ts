@@ -4,6 +4,10 @@ import { conversar } from "@/nucleo/fluxo/motor";
 import { fontePadrao } from "@/nucleo/fontes";
 import { interpretadorPadrao } from "@/nucleo/interpretador";
 import { estadoInicial, opSchema, perfilSchema, perfilVazio } from "@/nucleo/tipos";
+import { criarLimitador, ipDe, limiteDaConversa } from "@/app/lib/limite";
+
+const MAX = limiteDaConversa();
+const limitador = criarLimitador(MAX, 60_000);
 
 const corpo = z.object({
   mensagem: z.string().max(600).optional(),
@@ -25,6 +29,10 @@ const corpo = z.object({
 });
 
 export async function POST(req: Request) {
+  if (MAX > 0) {
+    const vez = limitador.permitir(ipDe(req));
+    if (!vez.ok) return NextResponse.json({ erro: "muitos pedidos", esperarS: vez.esperarS }, { status: 429, headers: { "Retry-After": String(vez.esperarS) } });
+  }
   const lido = corpo.safeParse(await req.json().catch(() => null));
   if (!lido.success) return NextResponse.json({ erro: "pedido inválido" }, { status: 400 });
   const d = lido.data;

@@ -43,8 +43,9 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Tela de admin do dicionário
 - [ ] LGPD: consentimento e apagar tudo
 - [ ] Pergunta por ganho de informação, com medição
-- [ ] PWA completo: ícones, offline, instalação
-- [ ] Testes de ponta a ponta no navegador
+- [x] PWA completo: ícones, offline, instalação. Feito em 2026-12-17. Ícones já existiam (192, 512, máscara, SVG, 180 do iPhone). Entraram: service worker (`public/sw.js`, registrado só no app montado), que abre sem internet as páginas já vistas e mostra a tela `/offline` nas outras, nunca guarda `/api`, e guarda os arquivos de `/_next/static` (até 40 páginas); manifesto com `id`, `scope` e atalhos (Favoritos, Quanto vale, Financiamento); favoritos avisam "Sem conexão" em vez de ficar em "Abrindo…". Testes de ponta a ponta: o Chrome não aponta nada que impeça instalar, e sem internet a página vista volta, a nova mostra "Sem conexão" e a busca avisa que falhou. Para tirar o service worker do ar, o próprio `sw.js` diz como
+- [ ] PWA: o que ficou de fora em 2026-12-17: capturas de tela no manifesto (o Android mostra a instalação mais rica com elas) e conferir a instalação num Android e num iPhone de verdade
+- [x] Testes de ponta a ponta no navegador. Feito em 2026-12-17: `npm run e2e` monta o app (`next build` + `next start` na porta 3218, prioridade baixa) e abre as telas no Chrome já instalado, sem janela e sem GPU, pelo `playwright-core` (dependência de desenvolvimento, não baixa navegador). Cobre conversa, resultados, favoritos com anotação, página do imóvel fictício sem WhatsApp, 404, Quanto vale, tema escuro, tela larga, nada passando da largura, manifesto e ícones, o 429 na tela e o `AGENTS.md` intacto. Capturas em `e2e/.capturas/` (fora do git). O `next dev` não serve para isso: com Turbopack, num navegador sem janela, recarrega a página sem parar (`HMR hash mismatch`)
 - [ ] Fonte privada visível só para o admin logado
 
 ## MVP 3: paridade e dado real (0.4.0)
@@ -52,11 +53,11 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Salvar busca e alertas (e-mail e push)
 - [ ] Mapa: busca e página do imóvel
 - [ ] Voz no chat
-- [ ] Compartilhar imóvel e lista de favoritos
-- [ ] Comparar imóveis lado a lado
+- [x] Compartilhar imóvel e lista de favoritos. Feito em 2026-12-17: botão "Compartilhar este imóvel" na página do imóvel e "Compartilhar a lista" nos favoritos; usa o menu de compartilhar do celular e, sem ele, copia o link. O link leva só códigos de anúncio (`/imovel/F0001`, `/lista?ids=…`, até 30); anotação, busca e quem mandou não vão. Quem recebe a lista vê os imóveis e guarda um a um ou todos nos favoritos dele. Regra em `nucleo/codigos.ts` (5 testes, que também servem ao comparador e à simulação) e 2 testes de ponta a ponta
+- [x] Comparar imóveis lado a lado. Feito em 2026-12-17: nos favoritos, "comparar" em dois a quatro imóveis abre `/comparar?ids=…` (o endereço leva só os códigos dos anúncios); a tabela tem uma linha por característica, destaca o menor preço, custo e R$/m², diz "não informa" no que o anúncio não traz e avisa quando a lista mistura aluguel e venda. Regra em `nucleo/comparar.ts` (6 testes em `testes/comparar.test.ts`) e 2 testes de ponta a ponta
 - [ ] Histórico de conversas
 - [ ] Primeira fonte real pela `PropertySource`
-- [ ] Simulação de financiamento
+- [x] Simulação de financiamento. Feito em 2026-12-17: `/financiamento` (e o botão "Simular financiamento" na página de imóvel à venda, que traz o preço pelo código do anúncio). Conta só no navegador, SAC e Price lado a lado; os juros são sempre os que a pessoa digita (taxa efetiva ao ano, convertida na mensal equivalente), sem taxa sugerida; nada é enviado nem guardado. As premissas ficam escritas na tela, inclusive o que não entra (seguros, TR, ITBI, registro, tarifas). Regra em `nucleo/financiamento.ts` (7 testes, conferidos com exemplos feitos à mão) e 2 testes de ponta a ponta, que conferem que nenhum pedido sai e nada é gravado enquanto se digita
 - [ ] Pedido de visita pelo WhatsApp
 - [ ] Métricas de funil
 
@@ -71,12 +72,12 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [x] Operação com caminho fora da ficha (`__proto__`, `constructor`) alcançava `Object.prototype` pela rota `/api/conversa`: `nucleo/perfil/ops.ts` só anda por campo próprio; teste em `testes/nucleo.test.ts`
 - [x] "Abrindo os 1." virou "Abrindo o imóvel." quando o resultado é um só
 - [x] Resultados: aviso e "Tentar de novo" quando a busca falha, em vez de ficar em "Buscando…"
-- [ ] `npm run dev` (Next 16) acrescenta um bloco ao `AGENTS.md` a cada execução e deixa o repositório sujo: decidir entre versionar o bloco ou desligar com `agentRules: false` num `next.config`
-- [ ] WhatsApp do seed tem formato de celular válido do DF (`55 61 9xxxx-0000`) e a tela diz que "não pertence a ninguém": trocar por número que não exista ou tirar o botão nos fictícios
-- [ ] `npm run icones` usa `sharp`, que não está no `package.json` (só funciona por vir junto com o `next`): declarar em `devDependencies`
-- [ ] Limite de pedidos por IP em `/api/conversa` antes de ligar `AI_PROVIDER` com chave paga (hoje a rota é aberta)
+- [x] `npm run dev` (Next 16) acrescenta um bloco ao `AGENTS.md` a cada execução e deixa o repositório sujo: decidir entre versionar o bloco ou desligar com `agentRules: false` num `next.config`. Feito em 2026-12-17: `next.config.ts` com `agentRules: false`, opção confirmada na documentação do Next 16.4.6 instalado; `next dev` rodou com um agente presente e o `AGENTS.md` ficou intacto
+- [x] WhatsApp do seed tem formato de celular válido do DF (`55 61 9xxxx-0000`) e a tela diz que "não pertence a ninguém": trocar por número que não exista ou tirar o botão nos fictícios. Feito em 2026-12-17: o botão saiu dos fictícios (`nucleo/contato.ts`, teste em `testes/contato.test.ts`); a página diz "este imóvel é fictício e não tem contato". O número continua no seed, só não vira link
+- [x] `npm run icones` usa `sharp`, que não está no `package.json` (só funciona por vir junto com o `next`): declarar em `devDependencies`. Feito em 2026-12-17: `sharp` `^0.35.5`, a mesma versão que o `next` já instalava
+- [x] Limite de pedidos por IP em `/api/conversa` antes de ligar `AI_PROVIDER` com chave paga (hoje a rota é aberta). Feito em 2026-12-17 (`app/lib/limite.ts`, teste em `testes/limite.test.ts`): 30 mensagens por IP por minuto, ajustável por `LIMITE_CONVERSA_POR_MINUTO` (0 desliga); passou disso, 429 e a tela pede para esperar um minuto. **Limite da solução:** a conta fica na memória de cada instância; na Vercel cada instância e cada região contam por si e zeram quando a instância esfria, então o teto real pode ser algumas vezes 30. É freio contra abuso simples, não cota exata; para cota exata, um contador compartilhado (banco ou KV), que é serviço externo
 - [ ] `AGENTS.md` e `docs/decisoes.md` dizem "repositório público" e o GitHub confirma (`PUBLIC`): conferir se é isso mesmo que o dono quer hoje
-- [ ] Testes das rotas `api/conversa` e `api/buscar` (hoje só o núcleo é testado)
+- [x] Testes das rotas `api/conversa` e `api/buscar` (hoje só o núcleo é testado). Feito em 2026-12-17: `testes/rota-conversa-buscar.test.ts` (aceita, recusa, devolve o mesmo que o núcleo)
 
 ## Ideias que chegaram do trem
 
