@@ -40,6 +40,14 @@ export function vigiarErros(p: Page): string[] {
   return erros;
 }
 
+// Os pedidos que saem a partir de agora. Fica de fora só o que o Next pede sozinho para adiantar a
+// página de um link que entrou na tela (cabeçalho next-router-prefetch): a hora em que sai varia.
+export function anotarPedidos(p: Page): string[] {
+  const pedidos: string[] = [];
+  p.on("request", (r) => { if (!r.headers()["next-router-prefetch"]) pedidos.push(`${r.method()} ${r.url()}`); });
+  return pedidos;
+}
+
 // Nada pode passar da largura da tela (a página nunca rola para o lado).
 export async function larguraExcedente(p: Page): Promise<number> {
   return p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

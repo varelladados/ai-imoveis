@@ -5,6 +5,8 @@ import { custoMensal } from "@/nucleo/aderencia";
 import { contatoDoImovel } from "@/nucleo/contato";
 import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "@/nucleo/texto";
 import { Guardar } from "./Guardar";
+import { CopiarFicha } from "./CopiarFicha";
+import { fichaParaIA } from "@/nucleo/ficha";
 import { Compartilhar } from "../../lib/Compartilhar";
 import { caminhoDoImovel } from "@/nucleo/codigos";
 
@@ -50,6 +52,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         <p className="sub">Anunciante: {i.anunciante}. O que não aparece acima o anúncio não informa.</p>
         <Guardar id={i.id} />
         <Compartilhar caminho={caminhoDoImovel(i.id)} titulo={` · AÍ! Imóveis`} rotulo="Compartilhar este imóvel" />
+        <CopiarFicha texto={fichaParaIA(i)} />
         {!aluguel && <Link className="botao claro" href={`/financiamento?id=${i.id}`}>Simular financiamento</Link>}
         {contato.tipo === "anuncio" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Ver o anúncio original</a>}
         {contato.tipo === "whatsapp" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>}

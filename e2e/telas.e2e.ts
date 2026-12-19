@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
-import { abrirNavegador, BASE, larguraExcedente, novoContexto, vigiarErros } from "./comum";
+import { abrirNavegador, anotarPedidos, BASE, larguraExcedente, novoContexto, vigiarErros } from "./comum";
 
 const CAPTURAS = "e2e/.capturas";
 const md5 = (f: string) => createHash("md5").update(readFileSync(f)).digest("hex");
@@ -131,8 +131,7 @@ describe("simulação de financiamento", () => {
     expect(await p.getByLabel("Valor do imóvel (R$)").inputValue()).toBe("3.575.000");
     expect(await p.locator(".fin-sistema").count()).toBe(0); // sem juros, sem conta
     await p.waitForLoadState("networkidle");
-    const pedidos: string[] = [];
-    p.on("request", (r) => pedidos.push(r.url()));
+    const pedidos = anotarPedidos(p);
     const guardadoAntes = await p.evaluate(() => JSON.stringify(localStorage));
     await p.getByLabel("Entrada (R$)").fill("715.000");
     await p.getByLabel("Prazo (meses)").fill("360");
@@ -197,6 +196,24 @@ describe("compartilhar por link", () => {
     await p.getByRole("button", { name: "Compartilhar este imóvel" }).click();
     await p.getByText("Link copiado.").waitFor();
     expect(await p.evaluate(() => navigator.clipboard.readText())).toBe(`${BASE}/imovel/F0001`);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("a ficha para IA é copiada sem contato, e nada sai do aparelho", async () => {
+    const { p, erros } = await pagina();
+    await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+    await p.goto("/imovel/F0005");
+    await p.waitForLoadState("networkidle");
+    const pedidos = anotarPedidos(p);
+    await p.getByRole("button", { name: "Copiar a ficha para uma IA" }).click();
+    await p.getByText("Ficha copiada, sem endereço nem contato.").waitFor();
+    const t = await p.evaluate(() => navigator.clipboard.readText());
+    expect(t).toContain("- Preço: R$ 545.000");
+    expect(t).not.toMatch(/F0005|QI 27|fictícia\)|wa\.me/);
+    expect(pedidos).toEqual([]);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/ficha.png`, fullPage: true });
     expect(erros).toEqual([]);
     await p.context().close();
   });
