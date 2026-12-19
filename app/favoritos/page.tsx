@@ -29,7 +29,7 @@ export default function Favoritos() {
   }, []);
 
   const apagarTudo = () => {
-    if (!confirm("Apagar deste aparelho a conversa, os favoritos e o que o AÍ! aprendeu com você?")) return;
+    if (!confirm("Apagar deste aparelho a conversa, as buscas anteriores, os favoritos e o que o AÍ! aprendeu com você?")) return;
     guardado.apagarTudo(); location.href = "/";
   };
   const visiveis = itens?.filter((i) => ids.split(",").includes(i.id)) ?? [];

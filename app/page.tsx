@@ -12,6 +12,7 @@ export default function Chat() {
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [contagem, setContagem] = useState<number | null>(null);
+  const [anteriores, setAnteriores] = useState(0);
   const ref = useRef<{ perfil: PerfilDeBusca; estado: EstadoConversa; memorias: Memoria[]; falas: Fala[] }>({ perfil: perfilVazio(), estado: estadoInicial(), memorias: [], falas: [] });
   const fimRef = useRef<HTMLDivElement>(null);
   const { fav, alternar } = useFavoritos();
@@ -39,7 +40,7 @@ export default function Chat() {
         guardado.salvarMemorias(s.memorias);
       }
       if (e.escolha?.fluxo === "recomecar" || (r.estado.no === "INTENCAO" && r.perfil.tipo.length === 0 && !r.perfil.intencao && e.mensagem)) {
-        if (/começando do zero/i.test(r.blocos[0]?.texto ?? "")) s.falas = [];
+        if (/começando do zero/i.test(r.blocos[0]?.texto ?? "")) { guardado.arquivarConversa(); setAnteriores(guardado.historico().length); s.falas = []; }
       }
       s.falas = [...s.falas, ...r.blocos.map((bloco) => ({ de: "app" as const, bloco }))];
       setFalas(s.falas); setContagem(r.contagem);
@@ -56,7 +57,7 @@ export default function Chat() {
     if (iniciou.current) return;
     iniciou.current = true;
     const s = ref.current;
-    s.memorias = guardado.memorias();
+    s.memorias = guardado.memorias(); setAnteriores(guardado.historico().length);
     const perfil = guardado.perfil(), estado = guardado.estado(), antigas = guardado.falas();
     if (perfil && estado && antigas.length) {
       s.perfil = perfil; s.estado = estado; s.falas = antigas; setFalas(antigas); setContagem(estado.ultimaContagem);
@@ -67,7 +68,7 @@ export default function Chat() {
   useEffect(() => { fimRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [falas, ocupado]);
 
   const mandarTexto = () => { const t = texto.trim(); if (!t || ocupado) return; setTexto(""); enviar({ mensagem: t }); };
-  const recomecar = () => { guardado.apagarConversa(); ref.current = { ...ref.current, perfil: perfilVazio(), estado: estadoInicial(), falas: [] }; setFalas([]); setContagem(null); enviar({}); };
+  const recomecar = () => { guardado.arquivarConversa(); setAnteriores(guardado.historico().length); guardado.apagarConversa(); ref.current = { ...ref.current, perfil: perfilVazio(), estado: estadoInicial(), falas: [] }; setFalas([]); setContagem(null); enviar({}); };
   const ultimaDoApp = falas.map((f) => f.de).lastIndexOf("eu");
 
   return (
@@ -77,9 +78,10 @@ export default function Chat() {
         <span className="espaco" />
         {contagem != null && contagem > 0 && <Link className="acao forte" href="/resultados">Ver {contagem}</Link>}
         <Link className="acao" href="/favoritos" aria-label="Favoritos">♥ {Object.keys(fav).length || ""}</Link>
-        <button className="acao" onClick={recomecar}>Nova busca</button>
+        <button className="acao" onClick={recomecar} disabled={ocupado}>Nova busca</button>
       </header>
       <main className="conversa" aria-live="polite">
+        {anteriores > 0 && <Link className="anteriores" href="/conversas">Retomar uma busca anterior ({anteriores})</Link>}
         {falas.map((f, k) => f.de === "eu" ? (
           <div key={k} className="fala eu">{f.texto}</div>
         ) : (

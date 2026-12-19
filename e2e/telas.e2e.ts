@@ -40,6 +40,56 @@ describe("conversa", () => {
   });
 });
 
+describe("buscas anteriores", () => {
+  const dizer = async (p: Page, texto: string) => {
+    await p.getByLabel("Sua mensagem").fill(texto);
+    await p.getByLabel("Enviar").click();
+    await p.locator(".fala.eu", { hasText: texto }).waitFor();
+    await expect.poll(() => p.locator(".digitando").count(), { timeout: 30_000 }).toBe(0);
+  };
+
+  it("'Nova busca' guarda a conversa; dá para retomar, continuar e apagar, e nada disso sai do aparelho", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/");
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(await p.locator(".anteriores").count()).toBe(0);
+    await dizer(p, "quero alugar apê 2 quartos até 4 mil na asa norte");
+    const ultima = await p.locator(".fala.app").last().innerText();
+    await p.getByRole("button", { name: "Nova busca" }).click();
+    await p.getByRole("link", { name: "Retomar uma busca anterior (1)" }).waitFor();
+    await expect.poll(() => p.locator(".fala.eu").count()).toBe(0);
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await dizer(p, "comprar casa no lago sul");
+
+    await p.getByLabel("Sua mensagem").fill("recomeçar"); // escrito, vale o mesmo que o botão
+    await p.getByLabel("Enviar").click();
+    await p.getByRole("link", { name: "Retomar uma busca anterior (2)" }).click();
+    await p.waitForURL("**/conversas");
+    await expect.poll(() => p.locator("h1").innerText()).toBe("2 buscas guardadas");
+    expect(await p.locator(".buscas h2").allInnerTexts()).toEqual(["Casa para comprar", "Apartamento para alugar"]);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/conversas.png` });
+
+    const pedidos = anotarPedidos(p);
+    await p.getByRole("button", { name: /^Retomar: Apartamento/ }).click();
+    await p.locator(".fala.eu", { hasText: "asa norte" }).waitFor();
+    expect(await p.locator(".fala.app").last().innerText()).toBe(ultima);
+    expect(pedidos.filter((x) => x.includes("/api/"))).toEqual([]);
+    await p.locator(".fala.app").last().locator(".chip:enabled").first().click(); // a conversa continua de onde parou
+    await expect.poll(() => p.locator(".fala.eu").count()).toBe(2);
+    await expect.poll(() => p.locator(".digitando").count(), { timeout: 30_000 }).toBe(0);
+
+    await p.goto("/conversas");
+    await expect.poll(() => p.locator("h1").innerText()).toBe("1 busca guardada"); // a conversa vazia não entrou
+    p.on("dialog", (d) => d.accept());
+    await p.getByRole("button", { name: /^Apagar: Casa/ }).click();
+    await p.getByText("Nada por aqui ainda").waitFor();
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("resultados e favoritos", () => {
   it("lista os imóveis, guarda um favorito e o mostra na página de favoritos", async () => {
     const { p, erros } = await pagina();
@@ -265,7 +315,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");
