@@ -267,7 +267,8 @@ describe("PWA (ajuste do sharp: os ícones que ele gera)", () => {
     const m = await (await fetch(BASE + "/manifest.webmanifest")).json();
     expect(m.display).toBe("standalone");
     expect(m.icons.length).toBeGreaterThan(0);
-    for (const i of m.icons) {
+    expect(m.screenshots.length).toBeGreaterThan(0);
+    for (const i of [...m.icons, ...m.screenshots]) {
       const r = await fetch(BASE + i.src);
       expect(r.status, i.src).toBe(200);
       expect(r.headers.get("content-type"), i.src).toContain(i.type.split("+")[0]);
@@ -285,6 +286,7 @@ describe("PWA: instalação e sem internet", () => {
     const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
     // "in-incognito" é do perfil anônimo do navegador de teste, não do app
     expect(installabilityErrors.filter((e) => e.errorId !== "in-incognito")).toEqual([]);
+    expect((await cdp.send("Page.getAppManifest")).errors).toEqual([]); // o Chrome lê o manifesto sem reclamar
     const m = await (await fetch(BASE + "/manifest.webmanifest")).json();
     expect(m.id).toBe("/");
     expect(m.icons.some((i: any) => i.purpose === "maskable")).toBe(true);

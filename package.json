@@ -8,6 +8,7 @@
     "start": "next start -p 3210",
     "test": "vitest run",
     "e2e": "vitest run --config vitest.e2e.config.ts",
+    "capturas": "vitest run --config vitest.capturas.config.ts",
     "icones": "node scripts/gerar-icones.mjs",
     "seed": "node scripts/gerar-seed.mjs"
   },
