@@ -38,7 +38,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Papéis de usuário modelados (seis papéis; três com tela)
 - [ ] Favoritos e anotações sincronizados
 - [ ] Extração e redação com IA por tool use, com validação e reserva por regras
-- [ ] Prompts em arquivos versionados
+- [x] Prompts em arquivos versionados. Feito em 2026-12-19, num ramo local, ainda não publicado. Cada prompt é um `.md` em `config/prompts/`, com lacunas `{{assim}}`, e `prompts.json` registra versão, data, o que mudou e o sha256. Versão registrada não muda: texto novo é arquivo novo, e voltar atrás é trocar `atual`. O v1 é idêntico ao que estava no código. Leitura em `nucleo/prompts.ts`, testes em `testes/prompts.test.ts`. Só vale com a IA ligada, que segue sem teste com chave real
 - [ ] Memória por usuário e global, com origem registrada
 - [ ] Tela de admin do dicionário
 - [ ] LGPD: consentimento e apagar tudo

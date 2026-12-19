@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 // node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/agentRules.md
 const nextConfig: NextConfig = {
   agentRules: false,
+  // os prompts são lidos como arquivo em tempo de execução: sem isto, não iriam para a Vercel
+  outputFileTracingIncludes: { "/api/conversa": ["./config/prompts/*.md"] },
 };
 
 export default nextConfig;

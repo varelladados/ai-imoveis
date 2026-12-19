@@ -8,7 +8,7 @@ import { z } from "zod";
 import { opSchema, type Op } from "../tipos";
 import { ENTRADAS } from "../dicionario";
 import { normalizar } from "../texto";
-import { promptDeExtracao } from "../../config/prompts/extrair";
+import { montarPrompt, versaoAtual } from "../prompts";
 import type { Contexto, Interpretacao, Interpretador } from "./regras";
 
 const saida = z.object({
@@ -51,9 +51,18 @@ function limpar(bruto: z.infer<typeof saida>["ops"]): Op[] {
 // chamadas por import estático. Sem os pacotes, a chamada falha e o app usa as regras.
 const opcional = (modulo: string): Promise<any> => import(/* webpackIgnore: true */ /* turbopackIgnore: true */ modulo);
 
+// O texto vem de config/prompts/; aqui só se preenche o vocabulário e o contexto da conversa.
+export const promptDeExtracao = (ctx: Contexto, versao?: number) => montarPrompt("extrair", {
+  chavesDeAtributo: [...ATRIBUTOS].map(([k, v]) => `${k}: ${[...v].join("|")}`).join("; "),
+  bairros: [...LUGARES].join(", "),
+  termosAmbiguos: AMBIGUOS.map((e) => `"${e.t}"`).join(", "),
+  perfilAtual: JSON.stringify(ctx.perfil),
+  aguardando: ctx.aguardando.join(", ") || "nenhum",
+}, versao);
+
 export function criarInterpretadorIA(provedor: "anthropic" | "gateway"): Interpretador {
   return {
-    id: provedor,
+    id: `${provedor} (${versaoAtual("extrair")})`, // a resposta diz qual prompt interpretou
     async interpretar(texto: string, ctx: Contexto): Promise<Interpretacao> {
       const { generateObject } = await opcional("ai");
       let model: any;
@@ -67,13 +76,7 @@ export function criarInterpretadorIA(provedor: "anthropic" | "gateway"): Interpr
       }
       const { object } = await generateObject({
         model, schema: saida, temperature: 0,
-        system: promptDeExtracao({
-          chavesDeAtributo: [...ATRIBUTOS].map(([k, v]) => `${k}: ${[...v].join("|")}`).join("; "),
-          bairros: [...LUGARES].join(", "),
-          termosAmbiguos: AMBIGUOS.map((e) => `"${e.t}"`).join(", "),
-          perfilAtual: JSON.stringify(ctx.perfil),
-          aguardando: ctx.aguardando.join(", ") || "nenhum",
-        }),
+        system: promptDeExtracao(ctx),
         prompt: texto,
       });
       const lido = saida.parse(object);

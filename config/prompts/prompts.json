@@ -1,0 +1,23 @@
+{
+  "_leia_me": "Cada prompt é um arquivo .md com lacunas {{assim}}. Versão registrada não muda: para alterar o texto, crie o arquivo da próxima versão, acrescente a linha aqui e troque 'atual'. O sha256 (texto sem espaço nas pontas, quebra de linha LF) é conferido em testes/prompts.test.ts, que mostra o valor certo quando falta.",
+  "extrair": {
+    "para": "Transforma a mensagem da pessoa em operações na ficha de busca. Só é usado com AI_PROVIDER=anthropic ou gateway.",
+    "atual": 1,
+    "variaveis": [
+      "chavesDeAtributo",
+      "bairros",
+      "termosAmbiguos",
+      "perfilAtual",
+      "aguardando"
+    ],
+    "versoes": [
+      {
+        "n": 1,
+        "arquivo": "extrair.v1.md",
+        "desde": "2026-11-19",
+        "mudou": "primeira versão (era config/prompts/extrair.ts)",
+        "sha256": "3489f462f6d47663f196cbe05aff430c4cc08aca7e27f2ea0e48ed83e36caf52"
+      }
+    ]
+  }
+}
