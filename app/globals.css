@@ -151,3 +151,22 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .fin-premissas { margin-top: 22px; font-size: .9rem; }
 .fin-premissas h2 { font-size: 1rem; margin: 0 0 6px; }
 .fin-premissas ul { padding-left: 20px; margin: 0; display: grid; gap: 6px; color: var(--tinta-2); }
+/* trilha do financiamento em sete marcos */
+.trilha-indice { list-style: none; margin: 14px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.trilha-indice a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--linha); border-radius: var(--raio-p); background: var(--papel); font-size: .92rem; }
+.trilha-indice b { color: var(--marca); }
+.trilha-marco { margin-top: 16px; padding: 14px 16px; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); scroll-margin-top: 76px; overflow-wrap: anywhere; }
+.trilha-marco h2 { margin: 0 0 4px; font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+.trilha-marco p { margin: 0; }
+.trilha-marco h3 { margin: 14px 0 4px; font-size: .95rem; }
+.trilha-marco h4 { margin: 10px 0 2px; font-size: .9rem; }
+.trilha-marco ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.trilha-numero { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--marca); color: var(--marca-tinta); font-size: .95rem; }
+.trilha-regras a { display: block; padding: 4px 0; font-size: .84rem; color: var(--marca); text-decoration: underline; text-underline-offset: 2px; }
+.trilha-dados { margin-top: 12px; padding: 4px 12px; border-radius: 12px; background: var(--marca-suave); }
+.trilha-dados summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.trilha-dados summary::before { content: "+"; margin-right: 8px; color: var(--marca); font-weight: 800; }
+.trilha-dados[open] summary::before { content: "−"; }
+.trilha-dados > div:last-child { padding-bottom: 10px; }
+.trilha > .botao { margin-top: 18px; }
+.trilha-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--marca); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

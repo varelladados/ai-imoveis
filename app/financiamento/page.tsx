@@ -24,6 +24,7 @@ export default async function Financiamento({ searchParams }: { searchParams: Pr
       <main className="pagina">
         <h1>Simular financiamento</h1>
         <p className="sub">A conta das parcelas em SAC e Price. Você informa os juros; o resto é aritmética.</p>
+        <p><Link className="trilha-link" href="/financiamento/trilha">Veja as etapas, da simulação às chaves</Link></p>
         <Simulador valorInicial={doAnuncio?.preco} origem={doAnuncio?.id} />
       </main>
     </>

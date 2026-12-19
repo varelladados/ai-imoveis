@@ -162,6 +162,29 @@ describe("simulação de financiamento", () => {
     await p.context().close();
   });
 });
+describe("trilha do financiamento", () => {
+  it("abre do simulador, mostra os sete marcos, não pede nem guarda dado e volta para a conta", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/financiamento");
+    await p.getByRole("link", { name: /Veja as etapas/ }).click();
+    await p.waitForURL(/\/financiamento\/trilha$/);
+    expect(await p.locator(".trilha-marco").count()).toBe(7);
+    expect(await p.locator("input, textarea, select, form").count()).toBe(0);
+    expect(await p.evaluate(() => Object.keys(localStorage))).toEqual([]);
+    await p.getByRole("navigation", { name: "Os sete marcos" }).getByRole("link", { name: /Registro/ }).click();
+    await expect.poll(() => p.locator("#marco-6").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBeLessThan(120);
+    expect(await p.locator("#marco-6").evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(50); // não fica sob o topo
+    const semFonte = await p.locator(".trilha-regras li").evaluateAll((l) => l.filter((e) => !e.querySelector('a[href^="https://"][rel~="noopener"]')).length);
+    expect(semFonte).toBe(0);
+    await p.locator(".trilha-dados summary").click();
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/trilha.png`, fullPage: true });
+    await p.getByRole("link", { name: "Simular financiamento" }).click();
+    await p.waitForURL(/\/financiamento$/);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
 describe("compartilhar por link", () => {
   // sem o menu de compartilhar do sistema: o botão copia o link
   const semMenu = () => Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
@@ -225,7 +248,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");
