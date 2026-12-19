@@ -73,7 +73,8 @@ export default function Favoritos() {
         )}
         {ausentes.length > 0 && <p className="sub" style={{ marginTop: 12 }}>{ausentes.length} favorito(s) saíram da base e não aparecem mais.</p>}
         {itens?.length === 0 && <p className="vazio">Nada guardado ainda. Na lista de resultados, toque no coração de um imóvel.</p>}
-        <button className="botao claro" style={{ marginTop: 28 }} onClick={apagarTudo}>Apagar tudo deste aparelho</button>
+        <Link className="botao claro" style={{ marginTop: 28 }} href="/aprendido">O que o AÍ! aprendeu com você</Link>
+        <button className="botao claro" onClick={apagarTudo}>Apagar tudo deste aparelho</button>
       </main>
     </>
   );

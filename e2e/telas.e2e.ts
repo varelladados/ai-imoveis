@@ -64,6 +64,45 @@ describe("busca por vibe", () => {
   });
 });
 
+describe("o que o app aprendeu", () => {
+  it("a escolha vira memória, a conversa seguinte a usa, e esquecer faz o app perguntar de novo", async () => {
+    const { p, erros } = await pagina();
+    const pronto = () => expect.poll(() => p.locator(".digitando").count(), { timeout: 30_000 }).toBe(0);
+    const perguntar = async () => {
+      await p.getByRole("button", { name: "Nova busca" }).click();
+      await pronto();
+      await p.getByLabel("Sua mensagem").fill("kitnet pra alugar em águas claras perto do metrô, até 3 mil");
+      await p.getByLabel("Enviar").click();
+      await p.locator(".fala.eu").waitFor();
+      await pronto();
+    };
+    await p.goto("/");
+    await p.locator(".fala.app").first().waitFor({ timeout: 30_000 });
+    await perguntar();
+    await p.getByRole("button", { name: "até 10 min a pé (800 m)" }).click();
+    await expect.poll(() => p.locator(".fala.eu").count()).toBe(2);
+    await pronto();
+
+    await perguntar();
+    expect(await p.getByRole("button", { name: "até 10 min a pé (800 m)" }).count()).toBe(0);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.getByRole("link", { name: "Ver ou esquecer" }).click();
+    await p.waitForURL("**/aprendido");
+    expect(await p.locator(".buscas li").innerText()).toMatch(/perto do metrô[\s\S]*até 10 min a pé \(800 m\)[\s\S]*escolheu isso numa conversa/);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/aprendido.png` });
+    await p.getByRole("button", { name: "Esquecer: perto do metrô" }).click();
+    await p.getByText("Nada por aqui").waitFor();
+
+    await p.getByRole("link", { name: "← Conversa" }).click();
+    await p.locator(".fala.eu").waitFor();
+    await perguntar();
+    await p.getByRole("button", { name: "até 10 min a pé (800 m)" }).waitFor();
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("buscas anteriores", () => {
   const dizer = async (p: Page, texto: string) => {
     await p.getByLabel("Sua mensagem").fill(texto);
@@ -339,7 +378,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/aprendido", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");

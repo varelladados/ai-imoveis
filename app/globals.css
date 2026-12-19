@@ -175,6 +175,7 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .trilha-dados > div:last-child { padding-bottom: 10px; }
 .trilha > .botao { margin-top: 18px; }
 .trilha-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--marca); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.nota-link { display: inline-block; padding: 4px 0; color: var(--marca); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 /* buscas anteriores */
 .anteriores { align-self: center; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--marca); font-size: .92rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .topo .acao:disabled { opacity: .45; cursor: default; }

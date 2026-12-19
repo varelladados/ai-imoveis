@@ -1,9 +1,10 @@
+import { MAX_MEMORIAS } from "@/nucleo/memorias";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { conversar } from "@/nucleo/fluxo/motor";
 import { fontePadrao } from "@/nucleo/fontes";
 import { interpretadorPadrao } from "@/nucleo/interpretador";
-import { estadoInicial, opSchema, perfilSchema, perfilVazio } from "@/nucleo/tipos";
+import { estadoInicial, memoriaSchema, opSchema, perfilSchema, perfilVazio } from "@/nucleo/tipos";
 import { criarLimitador, ipDe, limiteDaConversa } from "@/app/lib/limite";
 
 const MAX = limiteDaConversa();
@@ -22,10 +23,7 @@ const corpo = z.object({
     no: z.string(), previaConfirmada: z.boolean(), resumoPronto: z.boolean(),
     refinoPerguntados: z.array(z.string()), verAssimMesmo: z.boolean(), ultimaContagem: z.number().nullable(),
   }).optional(),
-  memorias: z.array(z.object({
-    termo: z.string(), contexto: z.string(), rotulo: z.string(), ops: opSchema.array().max(6),
-    ocorrencias: z.number(), confianca: z.number(), escopo: z.enum(["usuario", "global"]), origem: z.enum(["seed", "manual", "aprendida"]),
-  })).max(100).optional(),
+  memorias: memoriaSchema.array().max(MAX_MEMORIAS).optional(),
 });
 
 export async function POST(req: Request) {

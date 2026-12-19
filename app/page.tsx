@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { estadoInicial, perfilVazio, type Escolha, type EstadoConversa, type Memoria, type PerfilDeBusca, type RespostaConversa } from "@/nucleo/tipos";
+import { aprender, USEI_MEMORIA } from "@/nucleo/memorias";
 import { guardado, type Fala } from "./lib/guardado";
 import { Cartao, useFavoritos } from "./lib/Cartao";
 
@@ -35,8 +36,7 @@ export default function Chat() {
       const r = (await resp.json()) as RespostaConversa;
       s.perfil = r.perfil; s.estado = r.estado;
       if (r.memoriasNovas.length) {
-        const termos = new Set(r.memoriasNovas.map((m) => m.termo));
-        s.memorias = [...s.memorias.filter((m) => !termos.has(m.termo)), ...r.memoriasNovas];
+        s.memorias = aprender(s.memorias, r.memoriasNovas);
         guardado.salvarMemorias(s.memorias);
       }
       if (e.escolha?.fluxo === "recomecar" || (r.estado.no === "INTENCAO" && r.perfil.tipo.length === 0 && !r.perfil.intencao && e.mensagem)) {
@@ -89,7 +89,7 @@ export default function Chat() {
             {f.bloco!.texto}
             {f.bloco!.resumo && <dl className="resumo">{f.bloco!.resumo.map((l) => (<div key={l.rotulo} style={{ display: "contents" }}><dt>{l.rotulo}</dt><dd>{l.valor}</dd></div>))}</dl>}
             {f.bloco!.imoveis && <div className="cartoes">{f.bloco!.imoveis.map((i) => <Cartao key={i.id} i={i} favorito={!!fav[i.id]} aoFavoritar={alternar} />)}</div>}
-            {f.bloco!.nota && <div className="nota">{f.bloco!.nota}</div>}
+            {f.bloco!.nota && <div className="nota">{f.bloco!.nota}{f.bloco!.nota.includes(USEI_MEMORIA) && <> <Link className="nota-link" href="/aprendido">Ver ou esquecer</Link></>}</div>}
             {f.bloco!.chips && (
               <div className="chips">
                 {f.bloco!.chips.map((c) => (

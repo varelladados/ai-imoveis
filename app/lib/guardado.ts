@@ -2,6 +2,7 @@
 // O que o MVP 1 guarda no aparelho: a conversa, as buscas anteriores, a ficha, as memórias e os favoritos.
 // No MVP 2 isto vai para o banco, por usuário.
 import { guardarConversa, lerHistorico, MAX_FALAS, type ConversaGuardada, type Fala } from "@/nucleo/historico";
+import { lerMemorias } from "@/nucleo/memorias";
 import type { EstadoConversa, Memoria, PerfilDeBusca } from "@/nucleo/tipos";
 
 export type { Fala };
@@ -18,7 +19,7 @@ export const guardado = {
   perfil: () => ler<PerfilDeBusca | null>("ai.perfil", null),
   estado: () => ler<EstadoConversa | null>("ai.estado", null),
   falas: () => ler<Fala[]>("ai.falas", []),
-  memorias: () => ler<Memoria[]>("ai.memorias", []),
+  memorias: (): Memoria[] => lerMemorias(ler<unknown>("ai.memorias", [])),
   favoritos: () => ler<Record<string, Favorito>>("ai.favoritos", {}),
   mudouNosFiltros: () => ler<boolean>("ai.sync", false),
   salvarConversa(perfil: PerfilDeBusca, estado: EstadoConversa, falas: Fala[]) { gravar("ai.perfil", perfil); gravar("ai.estado", estado); gravar("ai.falas", falas.slice(-MAX_FALAS)); },

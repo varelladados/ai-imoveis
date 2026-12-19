@@ -1,5 +1,6 @@
 // Motor de fluxo: a máquina de estados da conversa. Determinístico, sem IA.
 // Recebe a mensagem (ou o chip tocado), atualiza a ficha e decide o próximo nó.
+import { USEI_MEMORIA } from "../memorias";
 import {
   estadoInicial, opSchema, perfilVazio,
   type Bloco, type Chip, type Escolha, type EstadoConversa, type Imovel, type Memoria, type Op,
@@ -169,7 +170,7 @@ export async function conversar(entrada: Entrada, deps: Dependencias): Promise<R
     const ops = opSchema.array().safeParse(r.ops); // saída do interpretador é sempre validada
     const opsMem = opSchema.array().safeParse(r.opsMemoria);
     if (ops.success) { p = aplicarOps(p, ops.data); anotado.push(...ops.data.map(fraseDaOp).filter(Boolean) as string[]); }
-    if (opsMem.success && opsMem.data.length) { p = aplicarOps(p, opsMem.data, "memoria"); notas.push(...r.usouMemoria.map((m) => `Usei o que você me disse antes: ${m}.`)); }
+    if (opsMem.success && opsMem.data.length) { p = aplicarOps(p, opsMem.data, "memoria"); notas.push(...r.usouMemoria.map((m) => `${USEI_MEMORIA}: ${m}.`)); }
     fluxo = r.fluxo;
     entendeu = r.entendeu && ops.success;
   }

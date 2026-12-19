@@ -105,16 +105,17 @@ export const opSchema = z.discriminatedUnion("op", [
 ]);
 export type Op = z.infer<typeof opSchema>;
 
-export interface Memoria {
-  termo: string;
-  contexto: string;
-  rotulo: string;
-  ops: Op[];
-  ocorrencias: number;
-  confianca: number;
-  escopo: "usuario" | "global";
-  origem: "seed" | "manual" | "aprendida";
-}
+export const memoriaSchema = z.object({
+  termo: z.string(),
+  contexto: z.string(),
+  rotulo: z.string(),
+  ops: opSchema.array().max(6),
+  ocorrencias: z.number(),
+  confianca: z.number(),
+  escopo: z.enum(["usuario", "global"]),
+  origem: z.enum(["seed", "manual", "aprendida"]),
+});
+export type Memoria = z.infer<typeof memoriaSchema>;
 
 export type No =
   | "INICIO" | "INTENCAO" | "TIPO" | "LOCALIZACAO" | "ORCAMENTO" | "PORTE"
