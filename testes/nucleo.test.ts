@@ -59,6 +59,29 @@ describe("interpretador por regras", () => {
     expect(compra.orcamento.base).toBe("venda");
     expect(ler("apartamento para comprar até 800").p.orcamento.max).toBe(800000);
   });
+  it.each(["sem teto", "sem limite", "sem limite de preço", "sem teto de orçamento", "não tenho teto", "não tenho limite de valor", "qualquer preço", "preço tanto faz", "o valor não importa", "tanto faz o preço", "orçamento livre"])("entende '%s' no meio da frase", (dito) => {
+    const { p } = ler(`comprar casa no lago sul, ${dito}, 3 quartos`);
+    expect(p.orcamento).toMatchObject({ sem_teto: true, max: null });
+    expect(p).toMatchObject({ intencao: "comprar", tipo: ["casa"], porte: { quartos_min: 3 }, atributos: [] });
+  });
+
+  it.each(["casa sem teto solar", "casa sem teto de gesso", "casa sem limite de vagas", "casa com teto alto", "teto de 500 mil"])("'%s' não é orçamento aberto", (dito) => {
+    expect(ler(dito).p.orcamento.sem_teto).toBe(false);
+  });
+
+  it("sem teto tira o valor dito antes, e um valor dito depois (ou junto) volta a valer", () => {
+    const com = ler("comprar casa até 800 mil").p;
+    const sem = ler("agora sem teto", com).p;
+    expect(sem.orcamento).toMatchObject({ sem_teto: true, max: null });
+    expect(ler("até 900 mil", sem).p.orcamento).toMatchObject({ sem_teto: false, max: 900_000 });
+    expect(ler("sem limite, mas de preferência até 900 mil").p.orcamento).toMatchObject({ sem_teto: false, max: 900_000 });
+  });
+
+  it("o 'sem' de 'sem teto' não exclui o que vem depois", () => {
+    expect(ler("casa sem teto com piscina").p.atributos).toEqual([{ chave: "piscina", valor: true, peso: "obrigatorio" }]);
+    expect(ler("casa sem teto e sem piscina").p.atributos).toEqual([{ chave: "piscina", valor: true, peso: "excluir" }]);
+  });
+
   it("não confunde quartos, área e distância com dinheiro", () => {
     const { p } = ler("2 quartos, 70 m2, 1 vaga, até 4000");
     expect(p.porte.quartos_min).toBe(2);

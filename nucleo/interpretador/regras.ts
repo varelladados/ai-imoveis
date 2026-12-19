@@ -51,6 +51,16 @@ class Texto {
   sobra() { return this.t.split("").filter((_, i) => !this.usado[i]).join("").replace(/\s+/g, " ").trim(); }
 }
 
+// "sem teto", "sem limite de preço", "qualquer valor", "preço tanto faz". Fica de fora o que fala de
+// outra coisa: "sem teto solar", "sem limite de vagas".
+const DINHEIRO = "(?:preco|valor|orcamento|gasto|dinheiro)";
+const SEM_TETO = new RegExp([
+  String.raw`\b(?:sem|nao tenho|nao tem|nao ha) (?:um )?(?:teto|limite)(?: (?:de|do|no|para o|pro) ${DINHEIRO}\b| definido\b)?(?! (?:de|do|da|dos|das|no|na|para|pra|solar|alto|baixo|rebaixado)\b)`,
+  String.raw`\b(?:a |por )?qualquer ${DINHEIRO}\b`,
+  String.raw`\b(?:o )?${DINHEIRO} (?:tanto faz|nao importa|livre|aberto)\b`,
+  String.raw`\b(?:tanto faz|nao importa) o ${DINHEIRO}\b`,
+].join("|"));
+
 const CUE_EXCLUIR = /(?:\bsem|\bnao quero|\bnada de|\bnao pode ter|\bexceto|\bmenos|\bnao gosto de|\bprefiro sem|\bodeio)\s+(?:\w+\s+){0,2}$/;
 const CUE_REMOVER = /(?:\btanto faz|\bnao precisa(?: de| ter)?|\bnao faco questao(?: de)?|\btira|\bremove|\besquece|\bdeixa pra la)\s+(?:\w+\s+){0,2}$/;
 const CUE_DESEJAVEL_ANTES = /(?:\bse possivel|\bde preferencia|\bpreferencia por|\bprefiro|\bseria bom|\bse tiver|\bse der|\bquem sabe|\btalvez|\bidealmente|\bgostaria(?: de)?|\bqueria|\bum plus)\s+(?:\w+\s+){0,3}$/;
@@ -73,7 +83,7 @@ function pesoPeloContexto(t: string, i: number, n: number, padrao: Peso | undefi
 export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Interpretacao {
   const ops: Op[] = [], opsMemoria: Op[] = [], ambiguos: Entrada[] = [], usouMemoria: string[] = [];
   const tx = new Texto(normalizar(textoOriginal));
-  const t = tx.t;
+  let t = tx.t;
   let fluxo: Escolha["fluxo"];
 
   // 0. resposta solta a uma pergunta: "tanto faz", "qualquer um"
@@ -103,6 +113,12 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Inte
 
   // 3. dinheiro
   const it = ctx.perfil.intencao ?? (/\b(compra|comprar|venda|financ)/.test(t) ? "comprar" : null);
+  // vem antes dos números: se a mesma frase traz um valor ("até 500 mil"), o valor ganha
+  tx.cada(SEM_TETO, (m) => {
+    ops.push({ op: "set", caminho: "orcamento.sem_teto", valor: true });
+    // vira vírgula, senão o "sem" daqui excluiria o que vem depois ("sem teto com piscina")
+    t = t.slice(0, m.index) + ",".repeat(m[0].length) + t.slice(m.index + m[0].length);
+  });
   tx.cada(new RegExp(String.raw`\b(?:entre|de)\s*(?:r\$\s*)?${NUM}\s*(?:e|a|ate)\s*(?:r\$\s*)?${NUM}${NAO_E_DINHEIRO}`), (m) => {
     const u1 = m[2] ?? (parseFloat(m[1].replace(",", ".")) < 1000 ? m[4] : undefined);
     ops.push({ op: "set", caminho: "orcamento.min", valor: valor(m[1], u1, it) }, { op: "set", caminho: "orcamento.max", valor: valor(m[3], m[4], it) });
