@@ -140,7 +140,9 @@ async function relaxamentos(p: PerfilDeBusca, fonte: PropertySource): Promise<Ch
 }
 
 export interface Entrada { mensagem?: string; escolha?: Escolha; perfil: PerfilDeBusca; estado: EstadoConversa; memorias: Memoria[] }
-export interface Dependencias { fonte: PropertySource; interpretador: Interpretador }
+export type EscolherPergunta = typeof melhorPergunta;
+// `escolherPergunta` só é trocada pela medição (nucleo/fluxo/medir.ts), para comparar estratégias
+export interface Dependencias { fonte: PropertySource; interpretador: Interpretador; escolherPergunta?: EscolherPergunta }
 
 export async function conversar(entrada: Entrada, deps: Dependencias): Promise<RespostaConversa> {
   let p = entrada.perfil;
@@ -280,7 +282,7 @@ export async function conversar(entrada: Entrada, deps: Dependencias): Promise<R
 
   // 7. refinar: pergunta o atributo que melhor divide os resultados
   if (!e.verAssimMesmo && (n > FAIXA_UTIL.max || (n > 15 && e.refinoPerguntados.length < 2))) {
-    const q = melhorPergunta(achados, p, e.refinoPerguntados, tpl.refino);
+    const q = (deps.escolherPergunta ?? melhorPergunta)(achados, p, e.refinoPerguntados, tpl.refino);
     if (q) {
       const r = ROTULOS[q.chave];
       const attr = (peso: "obrigatorio" | "desejavel" | "excluir"): Escolha => ({ ops: [{ op: "attr", chave: q.chave, valor: true, peso }], refino: q.chave });

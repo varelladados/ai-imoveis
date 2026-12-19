@@ -137,18 +137,33 @@ export function filtrosDinamicos(itens: Imovel[]): FiltroDinamico[] {
     .sort((a, b) => (a.chave === "bairro" ? -1 : b.chave === "bairro" ? 1 : a.rotulo.localeCompare(b.rotulo, "pt-BR")));
 }
 
-// Ganho de informação: qual atributo melhor divide os resultados atuais.
-// Entropia de "tem / não tem / não informa"; perto de 50/50 vale mais.
+// Ganho de informação: qual atributo melhor divide os resultados atuais, em bits esperados.
+// Quem quer fica com os que têm; quem não quer, com os que não têm e os que não informam. Anúncio que
+// não informa não rende resposta, então não soma. Os preferidos do template pesam 25% a mais.
+// A fórmula é medida contra outras em testes/pergunta.test.ts (simulação em nucleo/fluxo/medir.ts).
+const PESO_PREFERIDO = 1.25;
+
+export function ganhoDaPergunta(tem: number, naoTem: number, total: number): number {
+  if (tem <= 0 || tem >= total) return 0; // não divide nada
+  const q = tem / total;
+  return -(q * Math.log2(q) + (naoTem / total) * Math.log2(1 - q));
+}
+
 export function melhorPergunta(itens: Imovel[], p: PerfilDeBusca, jaPerguntados: string[], preferidos: string[]): { chave: string; tem: number; total: number } | null {
   const usados = new Set([...p.atributos.map((a) => a.chave), ...jaPerguntados]);
-  const cont = new Map<string, number>();
-  for (const i of itens) for (const [k, v] of Object.entries(i.atributos)) if (v === true) cont.set(k, (cont.get(k) ?? 0) + 1);
+  const cont = new Map<string, { tem: number; naoTem: number }>();
+  for (const i of itens) for (const [k, v] of Object.entries(i.atributos)) {
+    if (typeof v !== "boolean") continue;
+    const c = cont.get(k) ?? { tem: 0, naoTem: 0 };
+    if (v) c.tem++; else c.naoTem++;
+    cont.set(k, c);
+  }
   let melhor: { chave: string; tem: number; total: number; g: number } | null = null;
-  for (const [chave, tem] of cont) {
+  for (const [chave, { tem, naoTem }] of cont) {
     if (usados.has(chave) || !ROTULOS[chave]) continue;
     const q = tem / itens.length;
     if (q < 0.15 || q > 0.85) continue;
-    const g = -(q * Math.log2(q) + (1 - q) * Math.log2(1 - q)) + (preferidos.includes(chave) ? 0.08 : 0);
+    const g = ganhoDaPergunta(tem, naoTem, itens.length) * (preferidos.includes(chave) ? PESO_PREFERIDO : 1);
     if (!melhor || g > melhor.g) melhor = { chave, tem, total: itens.length, g };
   }
   return melhor;
