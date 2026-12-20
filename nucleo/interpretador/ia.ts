@@ -3,7 +3,10 @@
 //   gateway:   Vercel AI Gateway, chave em AI_GATEWAY_API_KEY (ou a identidade do projeto na Vercel)
 // A saída é estruturada e validada duas vezes: pelo schema abaixo e, depois, pelo
 // schema de operações do motor. Termo ambíguo e memória seguem o mesmo caminho das regras.
-// NÃO TESTADO em 2026-11-19: sem chave e sem os pacotes instalados. Ver docs/decisoes.md.
+// NÃO TESTADO com chave real. Em 2026-12-19 os pacotes entraram e o caminho todo passou a ser testado
+// com um modelo de mentira (testes/ia.test.ts), que não usa rede nem chave.
+import { anthropic } from "@ai-sdk/anthropic";
+import { generateText, Output, type LanguageModel } from "ai";
 import { z } from "zod";
 import { opSchema, type Op } from "../tipos";
 import { ENTRADAS } from "../dicionario";
@@ -47,11 +50,6 @@ function limpar(bruto: z.infer<typeof saida>["ops"]): Op[] {
   return opSchema.array().parse(ops);
 }
 
-// Os pacotes "ai" e "@ai-sdk/anthropic" ainda NÃO estão no package.json: em 2026-11-19 o registro
-// do npm não respondeu. Para ligar a IA: npm install ai @ai-sdk/anthropic, e troque estas duas
-// chamadas por import estático. Sem os pacotes, a chamada falha e o app usa as regras.
-const opcional = (modulo: string): Promise<any> => import(/* webpackIgnore: true */ /* turbopackIgnore: true */ modulo);
-
 // O texto vem de config/prompts/; aqui só se preenche o vocabulário e o contexto da conversa.
 export const promptDeExtracao = (ctx: Contexto, versao?: number) => montarPrompt("extrair", {
   chavesDeAtributo: [...ATRIBUTOS].map(([k, v]) => `${k}: ${[...v].join("|")}`).join("; "),
@@ -61,26 +59,27 @@ export const promptDeExtracao = (ctx: Contexto, versao?: number) => montarPrompt
   aguardando: ctx.aguardando.join(", ") || "nenhum",
 }, versao);
 
-export function criarInterpretadorIA(provedor: "anthropic" | "gateway"): Interpretador {
+const ESPERA_MS = 12_000; // passou disso, a conversa segue com as regras
+
+function modeloDe(provedor: "anthropic" | "gateway"): LanguageModel {
+  if (provedor === "anthropic") return anthropic(process.env.AI_MODEL ?? "claude-haiku-5-5");
+  // no gateway o modelo é uma string "criador/modelo"; o nome exato sai do painel da Vercel
+  if (!process.env.AI_MODEL) throw new Error("defina AI_MODEL com o nome do modelo no AI Gateway");
+  return process.env.AI_MODEL;
+}
+
+// modelo: só os testes passam um, para não precisar de rede nem de chave
+export function criarInterpretadorIA(provedor: "anthropic" | "gateway", modelo?: LanguageModel): Interpretador {
   return {
     id: `${provedor} (${versaoAtual("extrair")})`, // a resposta diz qual prompt interpretou
     async interpretar(texto: string, ctx: Contexto): Promise<Interpretacao> {
-      const { generateObject } = await opcional("ai");
-      let model: any;
-      if (provedor === "anthropic") {
-        const { anthropic } = await opcional("@ai-sdk/anthropic");
-        model = anthropic(process.env.AI_MODEL ?? "claude-haiku-5-5");
-      } else {
-        // no gateway o modelo é uma string "criador/modelo"; o nome exato sai do painel da Vercel
-        if (!process.env.AI_MODEL) throw new Error("defina AI_MODEL com o nome do modelo no AI Gateway");
-        model = process.env.AI_MODEL;
-      }
-      const { object } = await generateObject({
-        model, schema: saida, temperature: 0,
-        system: promptDeExtracao(ctx),
+      const { output } = await generateText({
+        model: modelo ?? modeloDe(provedor), output: Output.object({ schema: saida }),
+        instructions: promptDeExtracao(ctx),
         prompt: texto,
+        maxRetries: 1, maxOutputTokens: 4000, abortSignal: AbortSignal.timeout(ESPERA_MS),
       });
-      const lido = saida.parse(object);
+      const lido = saida.parse(output);
       const ops = limpar(lido.ops);
       const opsMemoria: Op[] = [], usouMemoria: string[] = [], ambiguos = [];
       for (const t of lido.ambiguos) {
