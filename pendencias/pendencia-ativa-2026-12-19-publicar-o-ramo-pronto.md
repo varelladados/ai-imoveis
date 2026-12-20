@@ -11,7 +11,7 @@ O envio da `master` atualiza o site e deixa o código no repositório público, 
 3. **Pedido de visita:** no site não aparece, porque os imóveis são fictícios e não têm contato.
 4. **Mapa por bairro:** muda o site (botão "Ver no mapa" nos resultados e na página do imóvel). Quem toca no botão mostra o IP ao OpenStreetMap; antes do toque, nada é pedido. O ponto é o centro do bairro, nunca o imóvel.
 5. **Ditado na conversa:** muda o site (microfone ao lado do campo). Avisa antes do primeiro uso que o navegador pode mandar o áudio para a empresa dele. Não foi testado com voz de verdade.
-6. **Dado que falta aparece como "não informa":** quase não se vê no site, porque os imóveis fictícios trazem tudo; conserta a fonte privada. Vão junto os pacotes da IA, que segue desligada, e o documento do que falta para ter conta e banco.
+6. **Dado que falta aparece como "não informa":** quase não se vê no site, porque os imóveis fictícios trazem tudo; conserta a fonte privada. Vão junto os pacotes da IA, que segue desligada, o `vitest` novo, que não vai para o site, e o documento do que falta para ter conta e banco.
 
 ## O que fazer
 
