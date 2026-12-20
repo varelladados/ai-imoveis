@@ -8,24 +8,28 @@ O que andava sem conta, chave, gasto ou serviço externo foi feito. Cada item ab
 
 ## Decisão
 
-**1. Conta e banco (Supabase).** Trava: login, papéis de usuário, favoritos e memória por conta, editar o dicionário no ar, consentimento da LGPD, fonte privada só para o admin, avisos por e-mail e push.
+**1. Conta e banco (Supabase).** O passo a passo está em `docs/supabase-e-papeis.md`. Trava: login, papéis de usuário, favoritos e memória por conta, editar o dicionário no ar, consentimento da LGPD, fonte privada só para o admin, avisos por e-mail e push.
 
 - [ ] Criar o projeto no Supabase (a conta e as chaves são do dono).
 - [ ] Seguir só com o que fica no aparelho (recomendação da IA enquanto não houver imóvel real: sem isso, há pouco motivo para alguém criar conta).
 
-**2. IA com chave real.** Trava: instalar e testar a extração e a redação com IA. É paga por uso.
+**2. IA com chave real.** Os pacotes já estão instalados no ramo local, com a IA desligada. Trava: testar a extração e a redação com IA. É paga por uso.
 
 - [ ] Ligar, com a chave posta pelo dono na Vercel e um teto de gasto.
 - [ ] Seguir nas regras, sem IA (recomendação da IA por ora: as regras dão conta das conversas testadas).
 
 **3. Voz no chat.** O ditado do navegador costuma mandar o áudio para a empresa do navegador.
 
+**Já está feito no ramo local, com o aviso; a escolha agora é publicar ou não, na pendência `pendencia-ativa-2026-12-19-publicar-o-ramo-pronto.md`.**
+
 - [ ] Fazer, com aviso antes do primeiro uso (recomendação da IA).
 - [ ] Não fazer: o teclado do celular já tem ditado.
 
 **4. Mapa.** Precisa de um serviço externo que forneça o desenho do mapa, e ele vê o IP de quem usa.
 
-- [ ] Fazer depois que houver imóvel real (recomendação da IA: endereço fictício no mapa engana).
+**Já está feito no ramo local, sem endereço: só o centro do bairro e a contagem, carregado quando a pessoa toca. A escolha agora é publicar ou não, na mesma pendência da publicação.**
+
+- [ ] Fazer depois que houver imóvel real (era a recomendação da IA, porque endereço fictício no mapa engana; com o centro do bairro, isso deixou de valer).
 - [ ] Fazer já, com os imóveis fictícios.
 
 **5. Métricas de uso (funil).**

@@ -44,7 +44,7 @@ npm run seed
 | Pasta | O que tem |
 |---|---|
 | `nucleo/` | TypeScript puro, sem tela nem rede: `tipos.ts` (ficha de busca), `fluxo/motor.ts` (máquina de estados), `interpretador/` (regras e IA), `aderencia.ts` (filtro, pontuação, etiquetas, filtros dinâmicos), `fontes/` (`PropertySource`) |
-| `config/` | `dicionario/termos.json`, `vibes.json` (sinônimos e sinais das tags de vibe), `templates/templates.json`, `prompts/` (um `.md` por versão, registro em `prompts.json`; versão registrada não muda, cria-se a próxima): editáveis sem mexer no código |
+| `config/` | `dicionario/termos.json`, `vibes.json` (sinônimos e sinais das tags de vibe), `templates/templates.json`, `prompts/` (um `.md` por versão, registro em `prompts.json`; versão registrada não muda, cria-se a próxima), `mapa.json` (centro de cada bairro e serviço do desenho): editáveis sem mexer no código |
 | `dados/seed/` | 300 imóveis fictícios, gerados por `scripts/gerar-seed.mjs` |
 | `dados/privado/` | fora do git: a fonte privada do dono, ligada por `AI_FONTE_PRIVADA=1` |
 | `app/` | telas (chat, resultados, imóvel, favoritos) e as rotas `api/conversa` e `api/buscar` |
@@ -52,7 +52,7 @@ npm run seed
 
 ## IA
 
-`AI_PROVIDER` escolhe quem interpreta a mensagem: `regras` (padrão, sem chave), `anthropic` ou `gateway`. Ver `env.exemplo`. Com IA ligada, qualquer falha cai nas regras. O caminho com IA ainda não foi testado com chave real.
+`AI_PROVIDER` escolhe quem interpreta a mensagem: `regras` (padrão, sem chave), `anthropic` ou `gateway`. Ver `env.exemplo`. Com IA ligada, qualquer falha cai nas regras. O caminho com IA tem teste com um modelo de mentira (`testes/ia.test.ts`), mas ainda não foi testado com chave real.
 
 ## Convenções deste projeto
 
@@ -62,6 +62,7 @@ npm run seed
 - Nunca segredo em commit (`.env`, chave, token). As chaves de IA ficam no painel da Vercel e no `.env.local`.
 - **Dado real de anúncio de portal não entra no git.** A fonte privada mora em `dados/privado/`, que está no `.gitignore`. O seed versionado é fictício.
 - Dado de terceiro não entra em arquivo versionado; na dúvida, pergunta em `pendencias/`.
+- **Dado que o anúncio não traz é `null`, nunca 0**: 0 quer dizer "não tem", e `null` aparece como "não informa".
 - Templates de busca, dicionário e prompts são arquivos de configuração em `config/`, editáveis sem mexer no código.
 - Comandos de terminal em PowerShell.
 - Ideia nova para este projeto chega do trem como linha no `backlog.md` (`→repo:ai-imoveis#backlog`); o que nasce aqui dentro fica aqui.

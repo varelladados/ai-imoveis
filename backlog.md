@@ -22,7 +22,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [x] **Essencial** Motor de fluxo (máquina de estados) com testes da árvore e do critério de parada
 - [x] **Essencial** Dicionário de ~150 termos do DF
 - [x] **Essencial** Interpretador por regras; implementações `anthropic` e `gateway` escritas e desligadas
-- [ ] Instalar `ai` e `@ai-sdk/anthropic` e testar a IA com chave real (o registro do npm não respondeu em 2026-11-19)
+- [ ] Instalar `ai` e `@ai-sdk/anthropic` e testar a IA com chave real (o registro do npm não respondeu em 2026-11-19). **Pacotes instalados em 2026-12-19, no ramo local `pronto-para-publicar`, ainda não publicados:** o caminho inteiro roda em `testes/ia.test.ts` com um modelo de mentira, sem rede nem chave. Falta a chave real, que é do dono
 - [x] **Essencial** Tela de chat: mensagens, chips, prévia, resumo da ficha
 - [x] **Essencial** Resultados: aderência, etiquetas, filtros dinâmicos sincronizados com o chat
 - [x] Página do imóvel com valores detalhados e botão de WhatsApp
@@ -36,8 +36,8 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 
 ## MVP 2: o produto completo (0.3.0)
 
-- [ ] Supabase: Postgres, login por e-mail, regras de acesso por papel
-- [ ] Papéis de usuário modelados (seis papéis; três com tela)
+- [ ] Supabase: Postgres, login por e-mail, regras de acesso por papel. O que falta, o que só o dono faz e o rascunho do banco estão em [docs/supabase-e-papeis.md](docs/supabase-e-papeis.md) (2026-12-19; nada executado)
+- [ ] Papéis de usuário modelados (seis papéis; três com tela). Quem pode o quê está escrito em [docs/supabase-e-papeis.md](docs/supabase-e-papeis.md); falta existir no banco
 - [ ] Favoritos e anotações sincronizados
 - [ ] Extração e redação com IA por tool use, com validação e reserva por regras
 - [x] Prompts em arquivos versionados. Feito e publicado em 2026-12-19 ("Pode publicar", dono). Cada prompt é um `.md` em `config/prompts/`, com lacunas `{{assim}}`, e `prompts.json` registra versão, data, o que mudou e o sha256. Versão registrada não muda: texto novo é arquivo novo, e voltar atrás é trocar `atual`. O v1 é idêntico ao que estava no código. Leitura em `nucleo/prompts.ts`, testes em `testes/prompts.test.ts`. Só vale com a IA ligada, que segue sem teste com chave real
@@ -53,8 +53,8 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 ## MVP 3: paridade e dado real (0.4.0)
 
 - [ ] Salvar busca e alertas (e-mail e push). **A parte do aparelho ficou pronta em 2026-12-19, no ramo local `pronto-para-publicar`, ainda não publicada:** "Salvar esta busca" nos resultados guarda até 10 buscas no aparelho, e `/buscas` mostra o que mudou desde a última vez (novo, baixou ou subiu de preço, saiu do ar, não atende mais). "Já vi" zera a comparação. Regra em `nucleo/buscas.ts`, testes em `testes/buscas.test.ts`. Com o seed, que não muda, a tela sempre diz "Nada mudou". Faltam os avisos por e-mail e push, que dependem de conta
-- [ ] Mapa: busca e página do imóvel
-- [ ] Voz no chat
+- [x] Mapa: busca e página do imóvel. Feito em 2026-12-19, no ramo local `pronto-para-publicar`, ainda não publicado (publicar ou não é decisão do dono): "Ver no mapa" mostra quantos imóveis há em cada bairro, e tocar num bairro filtra; na página do imóvel, mostra o centro do bairro e diz que não é o lugar do imóvel. Leaflet e blocos do OpenStreetMap, de uso livre com crédito; nada é pedido a eles antes do toque, e a tela avisa que eles veem o IP. Pontos em `config/mapa.json`, regra em `nucleo/mapa.ts`, testes em `testes/mapa.test.ts` e 2 de ponta a ponta
+- [x] Voz no chat. Feito em 2026-12-19, no ramo local `pronto-para-publicar`, ainda não publicado (publicar ou não é decisão do dono): o microfone usa o ditado do navegador, avisa antes do primeiro uso que o áudio pode ir para a empresa do navegador, escreve no campo e nunca envia sozinho; sem ditado no navegador, o botão não aparece. Regra em `nucleo/voz.ts`, testes em `testes/voz.test.ts` e 2 de ponta a ponta com um ditado de mentira. Falta falar de verdade num celular
 - [x] Compartilhar imóvel e lista de favoritos. Feito em 2026-12-17: botão "Compartilhar este imóvel" na página do imóvel e "Compartilhar a lista" nos favoritos; usa o menu de compartilhar do celular e, sem ele, copia o link. O link leva só códigos de anúncio (`/imovel/F0001`, `/lista?ids=…`, até 30); anotação, busca e quem mandou não vão. Quem recebe a lista vê os imóveis e guarda um a um ou todos nos favoritos dele. Regra em `nucleo/codigos.ts` (5 testes, que também servem ao comparador e à simulação) e 2 testes de ponta a ponta
 - [x] Comparar imóveis lado a lado. Feito em 2026-12-17: nos favoritos, "comparar" em dois a quatro imóveis abre `/comparar?ids=…` (o endereço leva só os códigos dos anúncios); a tabela tem uma linha por característica, destaca o menor preço, custo e R$/m², diz "não informa" no que o anúncio não traz e avisa quando a lista mistura aluguel e venda. Regra em `nucleo/comparar.ts` (6 testes em `testes/comparar.test.ts`) e 2 testes de ponta a ponta
 - [x] Histórico de conversas. Feito e publicado em 2026-12-19 ("Pode publicar", dono). "Nova busca" (ou escrever "recomeçar") não apaga mais: guarda a conversa no aparelho, e `/conversas` lista as 20 mais recentes para retomar ou apagar uma a uma. Retomar troca com a conversa de agora, que vai para a lista. "Apagar tudo deste aparelho" leva o histórico junto. Sem conta: não passa de um aparelho para outro (isso fica com o Supabase, no MVP 2). Regra em `nucleo/historico.ts`, 8 testes em `testes/historico.test.ts` e 1 de ponta a ponta
@@ -82,6 +82,10 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [x] Limite de pedidos por IP em `/api/conversa` antes de ligar `AI_PROVIDER` com chave paga (hoje a rota é aberta). Feito em 2026-12-17 (`app/lib/limite.ts`, teste em `testes/limite.test.ts`): 30 mensagens por IP por minuto, ajustável por `LIMITE_CONVERSA_POR_MINUTO` (0 desliga); passou disso, 429 e a tela pede para esperar um minuto. **Limite da solução:** a conta fica na memória de cada instância; na Vercel cada instância e cada região contam por si e zeram quando a instância esfria, então o teto real pode ser algumas vezes 30. É freio contra abuso simples, não cota exata; para cota exata, um contador compartilhado (banco ou KV), que é serviço externo
 - [ ] `AGENTS.md` e `docs/decisoes.md` dizem "repositório público" e o GitHub confirma (`PUBLIC`): conferir se é isso mesmo que o dono quer hoje
 - [x] Testes das rotas `api/conversa` e `api/buscar` (hoje só o núcleo é testado). Feito em 2026-12-17: `testes/rota-conversa-buscar.test.ts` (aceita, recusa, devolve o mesmo que o núcleo)
+
+- [x] O importador da fonte privada (`scripts/importar-privado.mjs`) transformava dado que falta em afirmação: condomínio "não tem", "sem vaga", "sem varanda", IPTU zero e sempre 2 quartos. Corrigido em 2026-12-19, no ramo local `pronto-para-publicar`, ainda não publicado. O que falta fica vazio e o app diz "não informa" na página, no cartão, na comparação, na ficha para IA e no total do mês, que avisa o que ficou de fora; quem exige quartos, vaga ou área não recebe anúncio que não informa. Quartos e suítes saem do campo ou do texto do anúncio. Testes com catálogo inventado em `testes/importar-privado.test.ts`
+- [ ] Rodar o importador de novo no computador do dono: o `dados/privado/imoveis.json` que está lá foi gerado antes da correção e ainda tem os zeros e os "2 quartos" inventados
+- [ ] Atualizar o `vitest` (versão 2, só de desenvolvimento, não vai para o site): o `npm audit` aponta 6 avisos, 3 deles críticos; a correção é a versão 5, que muda muita coisa. Sem eles, `npm audit --omit=dev` dá zero
 
 ## Ideias que chegaram do trem
 
