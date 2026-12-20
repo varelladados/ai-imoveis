@@ -18,6 +18,8 @@ const catalogo = [
   { ...base, area: 70, cond: 0, iptu: 0, vagas: null, v: "nao", quartos: 1, desc: "Opções de 2 a 3 quartos." },
   { ...base, area: 70, vagas: "", desc: "Opções de 2 ou 3 quartos." },
   { ...base, area: 70, desc: "Antigo 3 quartos revertido. Sala ampla, 1 quarto com armário." },
+  { ...base, area: 70, quartos: 2, desc: "Antigo 3 quartos, texto inventado." },
+  { ...base, area: 70, quartos: null, desc: "Apartamento inventado de 2 quartos." },
 ];
 
 const dir = mkdtempSync(join(tmpdir(), "importar-"));
@@ -26,7 +28,7 @@ mkdirSync(join(dir, "scripts"));
 copyFileSync("scripts/importar-privado.mjs", join(dir, "scripts", "importar-privado.mjs"));
 writeFileSync(join(dir, "dados.json"), JSON.stringify(catalogo));
 execFileSync(process.execPath, [join(dir, "scripts", "importar-privado.mjs"), join(dir, "dados.json")], { stdio: "ignore" });
-const [vazio, cheio, zero, faixa, revertido] = JSON.parse(readFileSync(join(dir, "dados", "privado", "imoveis.json"), "utf-8")) as Imovel[];
+const [vazio, cheio, zero, faixa, revertido, lido, nulo] = JSON.parse(readFileSync(join(dir, "dados", "privado", "imoveis.json"), "utf-8")) as Imovel[];
 
 describe("importar-privado", () => {
   it("o que o catálogo não informa vira null ou fica de fora", () => {
@@ -34,6 +36,10 @@ describe("importar-privado", () => {
     expect(vazio.atributos).toEqual({});
     expect(faixa).toMatchObject({ condominio: null, iptu: null, quartos: null, vagas: null });
     expect(revertido.quartos).toBeNull();
+  });
+  it("o número de quartos do catálogo vale mais que o texto; sem ele, vale o texto", () => {
+    expect(lido.quartos).toBe(2);
+    expect(nulo.quartos).toBe(2);
   });
   it("o que ele informa entra, e zero de condomínio continua sendo zero", () => {
     expect(cheio).toMatchObject({ condominio: 500, iptu: 100, quartos: 3, suites: 1, vagas: 1, area: 60 });
