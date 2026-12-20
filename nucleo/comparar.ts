@@ -1,6 +1,6 @@
 // Comparar imóveis lado a lado: uma linha por característica, uma coluna por imóvel.
 // Só organiza o que o anúncio informa; o que ele não informa aparece como "não informa".
-import { custoMensal } from "./aderencia";
+import { custoMensal, foraDoCusto } from "./aderencia";
 import { codigosDoEndereco } from "./codigos";
 import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "./texto";
 import type { Imovel } from "./tipos";
@@ -29,8 +29,12 @@ const menores = (nums: (number | null)[]): number[] | undefined => {
   return nums.flatMap((n, k) => (n === min ? [k] : []));
 };
 
+const NAO_INFORMA = "não informa";
+// null = não informa; 0 tem o seu próprio texto
+const ou = (n: number | null, zero: string, f: (n: number) => string = String) => (n == null ? NAO_INFORMA : n ? f(n) : zero);
+
 function valorAtributo(chave: string, v: Imovel["atributos"][string] | undefined): string {
-  if (v === undefined) return "não informa";
+  if (v === undefined) return NAO_INFORMA;
   if (chave === "andar") return v === 0 ? "térreo" : `${v}º`;
   if (chave === "metro_m") return `a ${v} m`;
   if (typeof v === "boolean") return v ? "sim" : "não";
@@ -55,16 +59,16 @@ export function comparar(imoveis: Imovel[]): Comparacao {
     linha("Tipo", (i) => NOME_TIPO[i.tipo]),
     linha("Para", (i) => (aluguel(i) ? "alugar" : "comprar")),
     linha("Preço", (i) => `${brl(i.preco)}${aluguel(i) ? "/mês" : ""}`, (i) => i.preco),
-    linha("Condomínio", (i) => (i.condominio ? `${brl(i.condominio)}/mês` : "não tem"), (i) => i.condominio),
-    linha("IPTU", (i) => `${brl(i.iptu)}${aluguel(i) ? "/mês" : "/ano"}`, (i) => i.iptu),
+    linha("Condomínio", (i) => ou(i.condominio, "não tem", (n) => `${brl(n)}/mês`), (i) => i.condominio),
+    linha("IPTU", (i) => (i.iptu == null ? NAO_INFORMA : `${brl(i.iptu)}${aluguel(i) ? "/mês" : "/ano"}`), (i) => i.iptu),
   ];
-  if (lista.some(aluguel)) linhas.push(linha("Total por mês", (i) => (aluguel(i) ? brl(custoMensal(i)) : "—"), (i) => (aluguel(i) ? custoMensal(i) : null)));
+  if (lista.some(aluguel)) linhas.push(linha("Total por mês", (i) => (aluguel(i) ? `${brl(custoMensal(i))}${foraDoCusto(i).length ? `, sem ${foraDoCusto(i).join(" e ")}` : ""}` : "—"), (i) => (aluguel(i) && !foraDoCusto(i).length ? custoMensal(i) : null)));
   linhas.push(
-    linha("Preço por m²", (i) => (i.area ? `${brl(i.preco / i.area)}${aluguel(i) ? "/mês" : ""}` : "—"), (i) => (i.area ? i.preco / i.area : null)),
-    linha("Área", (i) => `${i.area} m²`),
-    linha("Quartos", (i) => (i.quartos ? String(i.quartos) : "—")),
-    linha("Suítes", (i) => (i.suites ? String(i.suites) : "—")),
-    linha("Vagas", (i) => (i.vagas ? String(i.vagas) : "sem vaga")),
+    linha("Preço por m²", (i) => (i.area ? `${brl(i.preco / i.area)}${aluguel(i) ? "/mês" : ""}` : i.area == null ? NAO_INFORMA : "—"), (i) => (i.area ? i.preco / i.area : null)),
+    linha("Área", (i) => ou(i.area, NAO_INFORMA, (n) => `${n} m²`)),
+    linha("Quartos", (i) => ou(i.quartos, "—")),
+    linha("Suítes", (i) => ou(i.suites, "—")),
+    linha("Vagas", (i) => ou(i.vagas, "sem vaga")),
   );
 
   // os atributos que pelo menos um deles informa, na ordem dos rótulos

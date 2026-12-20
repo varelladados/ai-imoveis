@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fontePadrao } from "@/nucleo/fontes";
-import { custoMensal } from "@/nucleo/aderencia";
+import { custoMensal, foraDoCusto } from "@/nucleo/aderencia";
 import { contatoDoImovel } from "@/nucleo/contato";
 import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "@/nucleo/texto";
 import { tagsDoImovel } from "@/nucleo/vibes";
@@ -22,9 +22,9 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
   const anuncio = `${i.id} (${titulo}, ${i.bairro})`;
   const contato = contatoDoImovel(i, `Olá! Vi no AÍ! Imóveis o anúncio ${anuncio} e queria mais informações.`);
   const carac: [string, string][] = [];
-  if (i.quartos) carac.push(["Quartos", String(i.quartos)]);
+  if (i.quartos !== 0) carac.push(["Quartos", i.quartos == null ? "não informa" : String(i.quartos)]);
   if (i.suites) carac.push(["Suítes", String(i.suites)]);
-  carac.push(["Área", `${i.area} m²`], ["Vagas", i.vagas ? String(i.vagas) : "sem vaga"]);
+  carac.push(["Área", i.area == null ? "não informa" : `${i.area} m²`], ["Vagas", i.vagas == null ? "não informa" : i.vagas ? String(i.vagas) : "sem vaga"]);
   for (const [k, v] of Object.entries(i.atributos)) {
     if (k === "andar") carac.push(["Andar", v === 0 ? "térreo" : `${v}º`]);
     else if (k === "metro_m") carac.push(["Metrô", `a ${v} m`]);
@@ -45,9 +45,9 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         <p className="sub">{i.bairro}{i.regiao !== i.bairro ? ` · ${i.regiao}` : ""} · anúncio {i.id}</p>
         <div className="valores">
           <div><span>{aluguel ? "Aluguel" : "Valor"}</span><span>{brl(i.preco)}{aluguel ? "/mês" : ""}</span></div>
-          <div><span>Condomínio</span><span>{i.condominio ? `${brl(i.condominio)}/mês` : "não tem"}</span></div>
-          <div><span>IPTU</span><span>{brl(i.iptu)}{aluguel ? "/mês" : "/ano"}</span></div>
-          {aluguel && <div className="total"><span>Total por mês</span><span>{brl(custoMensal(i))}</span></div>}
+          <div><span>Condomínio</span><span>{i.condominio == null ? "não informa" : i.condominio ? `${brl(i.condominio)}/mês` : "não tem"}</span></div>
+          <div><span>IPTU</span><span>{i.iptu == null ? "não informa" : `${brl(i.iptu)}${aluguel ? "/mês" : "/ano"}`}</span></div>
+          {aluguel && <div className="total"><span>Total por mês{foraDoCusto(i).length > 0 && `, sem ${foraDoCusto(i).join(" e ")}`}</span><span>{brl(custoMensal(i))}</span></div>}
         </div>
         <p>{i.descricao}</p>
         <div className="caracteristicas">

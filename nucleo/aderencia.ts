@@ -3,7 +3,10 @@ import type { Imovel, PerfilDeBusca, ImovelResumo, ValorAtributo } from "./tipos
 import { atendeVibe, ehVibe, motivosDaVibe } from "./vibes";
 import { brl, normalizar, rotuloAtributo, ROTULOS, NOME_TIPO } from "./texto";
 
-export function custoMensal(i: Imovel) { return i.preco + i.condominio + i.iptu; }
+// Soma só o que o anúncio informa; foraDoCusto diz o que ficou de fora.
+export function custoMensal(i: Imovel) { return i.preco + (i.condominio ?? 0) + (i.iptu ?? 0); }
+export const foraDoCusto = (i: Imovel): string[] => [...(i.condominio == null ? ["condomínio"] : []), ...(i.iptu == null ? ["IPTU"] : [])];
+const menorQue = (v: number | null, min: number) => v == null || v < min; // sem o dado, não dá para dizer que atende
 
 export function precoComparado(i: Imovel, p: PerfilDeBusca) {
   return i.intencao === "alugar" && p.orcamento.base === "pacote" ? custoMensal(i) : i.preco;
@@ -42,11 +45,11 @@ export function passa(i: Imovel, p: PerfilDeBusca): boolean {
   if (p.orcamento.max != null && preco > p.orcamento.max) return false;
   if (p.orcamento.min != null && preco < p.orcamento.min) return false;
   const t = p.porte;
-  if (t.quartos_min != null && i.quartos < t.quartos_min) return false;
-  if (t.suites_min != null && i.suites < t.suites_min) return false;
-  if (t.vagas_min != null && i.vagas < t.vagas_min) return false;
-  if (t.area_min != null && i.area < t.area_min) return false;
-  if (t.area_max != null && i.area > t.area_max) return false;
+  if (t.quartos_min != null && t.quartos_min > 0 && menorQue(i.quartos, t.quartos_min)) return false;
+  if (t.suites_min != null && t.suites_min > 0 && menorQue(i.suites, t.suites_min)) return false;
+  if (t.vagas_min != null && t.vagas_min > 0 && menorQue(i.vagas, t.vagas_min)) return false;
+  if (t.area_min != null && menorQue(i.area, t.area_min)) return false;
+  if (t.area_max != null && (i.area == null || i.area > t.area_max)) return false;
   for (const a of p.atributos) {
     const r = atende(i, a.chave, a.valor);
     if (a.peso === "obrigatorio" && r !== true) return false;
@@ -73,7 +76,10 @@ export function avaliar(i: Imovel, p: PerfilDeBusca): Avaliado {
   }
   etiquetas.push(...vibes); // a pessoa pediu uma vibe: diz em que o app se baseou
   let pontos = 60 + (desej.length ? (tem / desej.length) * 30 : 30);
-  if (p.orcamento.max != null) {
+  // teto no total do mês e o anúncio esconde uma parte: aparece, mas avisa e não ganha pontos de folga
+  const fora = i.intencao === "alugar" && p.orcamento.base === "pacote" ? foraDoCusto(i) : [];
+  if (p.orcamento.max != null && fora.length) etiquetas.unshift(`não informa ${fora.join(" e ")}`);
+  else if (p.orcamento.max != null) {
     const folga = p.orcamento.max - precoComparado(i, p);
     pontos += Math.max(0, Math.min(10, (folga / p.orcamento.max) * 40));
     if (folga >= p.orcamento.max * 0.05) etiquetas.push(`${brl(folga)} abaixo do teto`);
@@ -91,16 +97,16 @@ export function resumir(a: Avaliado, p: PerfilDeBusca): ImovelResumo {
   const i = a.imovel;
   const partes = [];
   if (i.quartos) partes.push(`${i.quartos} quarto${i.quartos > 1 ? "s" : ""}`);
-  partes.push(`${i.area} m²`);
+  if (i.area) partes.push(`${i.area} m²`);
   if (i.vagas) partes.push(`${i.vagas} vaga${i.vagas > 1 ? "s" : ""}`);
   const preco = i.intencao === "alugar"
-    ? `${brl(i.preco)}/mês` + (i.condominio ? ` + ${brl(i.condominio)} de condomínio` : "")
+    ? `${brl(i.preco)}/mês` + (i.condominio == null ? " (não informa o condomínio)" : i.condominio ? ` + ${brl(i.condominio)} de condomínio` : "")
     : brl(i.preco);
   const nome = NOME_TIPO[i.tipo];
   return {
     id: i.id, tipo: i.tipo,
     titulo: `${nome[0].toUpperCase()}${nome.slice(1)} · ${i.endereco}`,
-    linha: `${i.bairro} · ${partes.join(" · ")}`,
+    linha: [i.bairro, ...partes].join(" · "),
     preco, valor: i.preco, etiquetas: a.etiquetas, aderencia: a.aderencia,
   };
 }
@@ -117,8 +123,8 @@ export function filtrosDinamicos(itens: Imovel[]): FiltroDinamico[] {
   };
   for (const i of itens) {
     soma("bairro", i.bairro);
-    if (i.tipo !== "lote") soma("quartos", i.quartos);
-    soma("vagas", Math.min(i.vagas, 3));
+    if (i.tipo !== "lote" && i.quartos != null) soma("quartos", i.quartos);
+    if (i.vagas != null) soma("vagas", Math.min(i.vagas, 3));
     for (const [k, v] of Object.entries(i.atributos)) {
       if (k === "metro_m" || k === "andar") continue; // contínuos: viram faixa abaixo
       soma(k, v);

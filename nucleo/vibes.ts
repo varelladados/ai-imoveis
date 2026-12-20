@@ -15,7 +15,7 @@ export const ehVibe = (chave: string) => chave.startsWith(PREFIXO_VIBE);
 const POR_CHAVE = new Map(VIBES.map((v) => [PREFIXO_VIBE + v.id, v]));
 
 function valorDo(i: Imovel, s: Sinal): ValorAtributo | undefined {
-  return s.campo ? i[s.campo] : i.atributos[s.attr!];
+  return s.campo ? i[s.campo] ?? undefined : i.atributos[s.attr!];
 }
 
 // true = vale; false = não vale; null = o anúncio não informa

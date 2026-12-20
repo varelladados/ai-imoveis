@@ -170,7 +170,7 @@ describe("aderência e filtros", () => {
   const achados = filtrar(base, perfil);
   it("filtra pelo que é eliminatório", () => {
     expect(achados.length).toBeGreaterThan(5);
-    expect(achados.every((x) => x.intencao === "alugar" && x.tipo === "apartamento" && x.preco <= 6000 && x.quartos >= 2)).toBe(true);
+    expect(achados.every((x) => x.intencao === "alugar" && x.tipo === "apartamento" && x.preco <= 6000 && x.quartos! >= 2)).toBe(true);
   });
   it("ordena por aderência e etiqueta o que falta", () => {
     const o = ordenar(achados, perfil);

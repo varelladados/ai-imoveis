@@ -15,12 +15,13 @@ export interface Imovel {
   quadra: string | null;
   endereco: string;
   preco: number; // aluguel mensal ou valor de venda
-  condominio: number;
-  iptu: number; // mensal no aluguel, anual na venda
-  quartos: number;
-  suites: number;
-  vagas: number;
-  area: number;
+  // null = o anúncio não informa, que é diferente de 0 ("não tem")
+  condominio: number | null;
+  iptu: number | null; // mensal no aluguel, anual na venda
+  quartos: number | null;
+  suites: number | null;
+  vagas: number | null;
+  area: number | null;
   atributos: Record<string, ValorAtributo>; // esparso de propósito
   descricao: string;
   anunciante: string;

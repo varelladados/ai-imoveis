@@ -23,7 +23,7 @@ export interface FichaOpiniao {
 
 // sem o código do imóvel: com anúncio real, ele levaria ao anúncio e ao proprietário
 export interface Comparavel {
-  tipo: TipoImovel; bairro: string; area: number; quartos: number; preco: number; m2: number;
+  tipo: TipoImovel; bairro: string; area: number; quartos: number | null; preco: number; m2: number;
 }
 
 export type Opiniao =
@@ -63,12 +63,13 @@ const quantil = (ord: number[], q: number) => {
 };
 const arredonda = (v: number) => (v >= 1e6 ? Math.round(v / 10000) * 10000 : Math.round(v / 1000) * 1000);
 
-export function comparaveisDe(imoveis: Imovel[], f: FichaOpiniao): Imovel[] {
+type ComArea = Imovel & { area: number };
+export function comparaveisDe(imoveis: Imovel[], f: FichaOpiniao): ComArea[] {
   if (!f.tipo || !f.bairro || !f.area) return [];
-  return imoveis.filter((i) =>
-    i.intencao === "comprar" && i.tipo === f.tipo && i.bairro === f.bairro && i.area > 0 && i.preco > 0 &&
+  return imoveis.filter((i): i is ComArea =>
+    i.intencao === "comprar" && i.tipo === f.tipo && i.bairro === f.bairro && i.area != null && i.area > 0 && i.preco > 0 &&
     i.area >= f.area! * AREA_MIN && i.area <= f.area! * AREA_MAX &&
-    (f.quartos == null || f.tipo === "lote" || f.tipo === "sala_comercial" || Math.abs(i.quartos - f.quartos) <= 1));
+    (f.quartos == null || f.tipo === "lote" || f.tipo === "sala_comercial" || (i.quartos != null && Math.abs(i.quartos - f.quartos) <= 1)));
 }
 
 export function opinar(imoveis: Imovel[], ficha: FichaOpiniao): Opiniao {
