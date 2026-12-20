@@ -201,6 +201,42 @@ describe("buscas salvas", () => {
   });
 });
 
+describe("oficina do dicionário", () => {
+  it("testa a frase, recusa o repetido, aceita o novo, guarda o rascunho e baixa o arquivo", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/dicionario");
+    await p.getByLabel("Testar uma frase").fill("alugar cafofo com churras");
+    const leitura = p.locator(".oficina .resumo");
+    await expect.poll(() => leitura.innerText()).toMatch(/Não usou\s+cafofo/);
+    const campo = p.getByLabel("Novo sinônimo de kitnet"), botao = p.getByRole("button", { name: "Acrescentar a kitnet" });
+    await campo.fill("Apê"); await botao.click();
+    await p.getByText('Já existe, em "apartamento".').waitFor();
+    await campo.fill("Cafofo"); await botao.click();
+    await p.getByText("1 mudança no rascunho").waitFor();
+    await expect.poll(() => leitura.innerText()).toContain("cafofo → kitnet");
+    expect(await leitura.innerText()).toContain("Antes do rascunho");
+    await p.reload();
+    await p.getByText("1 mudança no rascunho").waitFor();
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.getByLabel("Testar uma frase").fill("alugar cafofo");
+    await p.screenshot({ path: `${CAPTURAS}/dicionario.png` });
+
+    const pedidos = anotarPedidos(p), espera = p.waitForEvent("download");
+    await p.getByRole("button", { name: "Baixar termos.json" }).click();
+    const baixado = readFileSync(await (await espera).path(), "utf8"), atual = readFileSync("config/dicionario/termos.json", "utf8");
+    const linhas = atual.split("\n"), novas = baixado.split("\n");
+    expect(novas).toHaveLength(linhas.length);
+    expect(novas.filter((l, k) => l !== linhas[k])).toEqual([expect.stringContaining('"cafofo"')]);
+    expect(pedidos.filter((x) => !x.includes("blob:"))).toEqual([]);
+
+    p.on("dialog", (d) => d.accept());
+    await p.getByRole("button", { name: "Descartar" }).click();
+    await p.getByText("Nenhuma mudança no rascunho").waitFor();
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("resultados e favoritos", () => {
   it("lista os imóveis, guarda um favorito e o mostra na página de favoritos", async () => {
     const { p, erros } = await pagina();
@@ -426,7 +462,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/buscas", "/aprendido", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/buscas", "/aprendido", "/dicionario", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");
