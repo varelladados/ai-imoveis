@@ -60,6 +60,9 @@ export const guardado = {
     guardado.salvarConversa(b.perfil, estadoInicial(), [{ de: "eu", texto }]);
     gravar("ai.sync", true);
   },
+  // a pessoa leu que o navegador pode mandar o áudio para fora e quis ditar
+  vozAceita: () => ler<boolean>("ai.voz", false) === true,
+  aceitarVoz() { gravar("ai.voz", true); },
   apagarConversa() { for (const k of ["ai.perfil", "ai.estado", "ai.falas", "ai.sync"]) try { localStorage.removeItem(k); } catch {} },
-  apagarTudo() { for (const k of ["ai.perfil", "ai.estado", "ai.falas", "ai.sync", "ai.memorias", "ai.favoritos", "ai.historico", "ai.buscas"]) try { localStorage.removeItem(k); } catch {} },
+  apagarTudo() { for (const k of ["ai.perfil", "ai.estado", "ai.falas", "ai.sync", "ai.memorias", "ai.favoritos", "ai.historico", "ai.buscas", "ai.voz"]) try { localStorage.removeItem(k); } catch {} },
 };

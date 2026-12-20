@@ -68,6 +68,60 @@ describe("busca por vibe", () => {
   });
 });
 
+describe("voz no chat", () => {
+  // um reconhecimento de mentira no lugar do navegador: nenhum áudio é captado nem enviado
+  const comVoz = (p: Page) => p.addInitScript(() => {
+    class Falso {
+      onresult: any; onerror: any; onend: any;
+      start() { (window as any).voz = this; }
+      stop() { this.onend?.(); }
+      abort() { this.onend?.(); }
+    }
+    (window as any).SpeechRecognition = Falso;
+  });
+
+  it("avisa antes do primeiro uso, escreve no campo e não envia sozinho", async () => {
+    const { p, erros } = await pagina();
+    await comVoz(p);
+    await p.goto("/");
+    await p.locator(".fala.app").first().waitFor({ timeout: 30_000 });
+    const ditar = p.getByRole("button", { name: "Ditar a mensagem" });
+    await ditar.click();
+    const aviso = p.getByRole("region", { name: "Antes de ditar" });
+    await aviso.getByRole("button", { name: "Agora não" }).click();
+    expect(await p.evaluate(() => "voz" in window)).toBe(false); // sem o sim, o microfone não liga
+    await ditar.click();
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/voz-aviso.png` });
+    await aviso.getByRole("button", { name: "Ditar" }).click();
+    await p.getByRole("button", { name: "Parar de ditar" }).waitFor();
+    await p.evaluate(() => (window as any).voz.onresult({ results: [[{ transcript: "alugar apê na asa norte" }]] }));
+    const campo = p.getByLabel("Sua mensagem");
+    await expect.poll(() => campo.inputValue()).toBe("alugar apê na asa norte");
+    await p.getByRole("button", { name: "Parar de ditar" }).click();
+    await ditar.waitFor();
+    expect(await p.locator(".fala.eu").count()).toBe(0);
+    await ditar.click(); // a segunda vez não avisa de novo e continua a frase
+    await p.evaluate(() => (window as any).voz.onresult({ results: [[{ transcript: "até 4 mil" }]] }));
+    await expect.poll(() => campo.inputValue()).toBe("alugar apê na asa norte até 4 mil");
+    await p.evaluate(() => { const v = (window as any).voz; v.onerror({ error: "not-allowed" }); v.onend(); });
+    await p.getByText("O microfone está bloqueado para este site.").waitFor();
+    await p.getByLabel("Enviar").click();
+    await p.locator(".fala.eu", { hasText: "alugar apê na asa norte até 4 mil" }).waitFor();
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("navegador sem ditado não mostra o microfone", async () => {
+    const { p } = await pagina();
+    await p.addInitScript(() => { delete (window as any).SpeechRecognition; delete (window as any).webkitSpeechRecognition; });
+    await p.goto("/");
+    await p.locator(".fala.app").first().waitFor({ timeout: 30_000 });
+    expect(await p.locator(".microfone").count()).toBe(0);
+    await p.context().close();
+  });
+});
+
 describe("o que o app aprendeu", () => {
   it("a escolha vira memória, a conversa seguinte a usa, e esquecer faz o app perguntar de novo", async () => {
     const { p, erros } = await pagina();

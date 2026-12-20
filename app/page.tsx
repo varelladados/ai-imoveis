@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { estadoInicial, perfilVazio, type Escolha, type EstadoConversa, type Memoria, type PerfilDeBusca, type RespostaConversa } from "@/nucleo/tipos";
 import { aprender, USEI_MEMORIA } from "@/nucleo/memorias";
 import { guardado, type Fala } from "./lib/guardado";
+import { AvisoDeVoz, Microfone, useDitado } from "./lib/Ditado";
 import { Cartao, useFavoritos } from "./lib/Cartao";
 
 export default function Chat() {
@@ -18,6 +19,7 @@ export default function Chat() {
   const ref = useRef<{ perfil: PerfilDeBusca; estado: EstadoConversa; memorias: Memoria[]; falas: Fala[] }>({ perfil: perfilVazio(), estado: estadoInicial(), memorias: [], falas: [] });
   const fimRef = useRef<HTMLDivElement>(null);
   const { fav, alternar } = useFavoritos();
+  const ditado = useDitado(texto, setTexto);
 
   const enviar = useCallback(async (e: { mensagem?: string; escolha?: Escolha; rotulo?: string }) => {
     const s = ref.current;
@@ -68,8 +70,8 @@ export default function Chat() {
 
   useEffect(() => { fimRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [falas, ocupado]);
 
-  const mandarTexto = () => { const t = texto.trim(); if (!t || ocupado) return; setTexto(""); enviar({ mensagem: t }); };
-  const recomecar = () => { guardado.arquivarConversa(); setAnteriores(guardado.historico().length); guardado.apagarConversa(); ref.current = { ...ref.current, perfil: perfilVazio(), estado: estadoInicial(), falas: [] }; setFalas([]); setContagem(null); enviar({}); };
+  const mandarTexto = () => { const t = texto.trim(); if (!t || ocupado) return; ditado.cancelar(); setTexto(""); enviar({ mensagem: t }); };
+  const recomecar = () => { ditado.cancelar(); guardado.arquivarConversa(); setAnteriores(guardado.historico().length); guardado.apagarConversa(); ref.current = { ...ref.current, perfil: perfilVazio(), estado: estadoInicial(), falas: [] }; setFalas([]); setContagem(null); enviar({}); };
   const ultimaDoApp = falas.map((f) => f.de).lastIndexOf("eu");
 
   return (
@@ -105,12 +107,14 @@ export default function Chat() {
         <div ref={fimRef} />
       </main>
       <p className="aviso">Demonstração: os imóveis são fictícios.</p>
+      <AvisoDeVoz d={ditado} />
       <form className="entrada" onSubmit={(e) => { e.preventDefault(); mandarTexto(); }}>
         <textarea
           rows={1} value={texto} placeholder="Ex.: apê 2 quartos até 4 mil" aria-label="Sua mensagem"
-          onChange={(e) => setTexto(e.target.value)}
+          onChange={(e) => { ditado.cancelar(); setTexto(e.target.value); }}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); mandarTexto(); } }}
         />
+        <Microfone d={ditado} ocupado={ocupado} />
         <button type="submit" disabled={ocupado || !texto.trim()} aria-label="Enviar">↑</button>
       </form>
     </>
