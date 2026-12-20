@@ -145,6 +145,7 @@ export interface Chip { rotulo: string; escolha: Escolha }
 
 export interface ImovelResumo {
   id: string; titulo: string; linha: string; preco: string; etiquetas: string[]; aderencia: number; tipo: TipoImovel;
+  valor: number; // o preço anunciado, em número, para comparar com o de outro dia
 }
 
 export interface Bloco {

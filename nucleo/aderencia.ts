@@ -101,7 +101,7 @@ export function resumir(a: Avaliado, p: PerfilDeBusca): ImovelResumo {
     id: i.id, tipo: i.tipo,
     titulo: `${nome[0].toUpperCase()}${nome.slice(1)} · ${i.endereco}`,
     linha: `${i.bairro} · ${partes.join(" · ")}`,
-    preco, etiquetas: a.etiquetas, aderencia: a.aderencia,
+    preco, valor: i.preco, etiquetas: a.etiquetas, aderencia: a.aderencia,
   };
 }
 

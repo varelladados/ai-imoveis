@@ -153,6 +153,54 @@ describe("buscas anteriores", () => {
   });
 });
 
+describe("buscas salvas", () => {
+  it("salva a busca, mostra o que mudou, marca como visto, abre e apaga", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/");
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    await p.getByLabel("Sua mensagem").fill("alugar apartamento, tanto faz onde, 2 quartos, até 4 mil");
+    await p.getByLabel("Enviar").click();
+    await p.locator("header a[href='/resultados']").click();
+    await p.getByRole("button", { name: "Salvar esta busca" }).click();
+    await p.getByText("Busca salva neste aparelho").waitFor();
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.getByRole("link", { name: "Ver buscas salvas" }).click();
+    await p.waitForURL("**/buscas");
+    await p.getByText("Nada mudou").waitFor();
+    expect(await p.getByRole("button", { name: /^Já vi/ }).count()).toBe(0);
+
+    // o seed não muda: simula que, na última visita, um não existia, um custava mais e um ainda estava no ar
+    await p.evaluate(() => {
+      const l = JSON.parse(localStorage.getItem("ai.buscas")!), ids = Object.keys(l[0].vistos);
+      delete l[0].vistos[ids[0]]; l[0].vistos[ids[1]] += 300; l[0].vistos["F9999"] = 2000;
+      localStorage.setItem("ai.buscas", JSON.stringify(l));
+    });
+    await p.reload();
+    await p.getByText("1 novo · 1 baixou de preço · 1 saiu do ar").waitFor();
+    expect(await p.locator(".mudanca").allInnerTexts()).toEqual(["novo nesta busca", expect.stringMatching(/^baixou R\$.300; era R\$/)]);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/buscas.png`, fullPage: true });
+    await p.getByRole("button", { name: /^Já vi/ }).click();
+    await p.getByText("Nada mudou").waitFor();
+    await p.reload();
+    await p.getByText("Nada mudou").waitFor();
+
+    await p.getByRole("button", { name: /^Abrir/ }).click();
+    await p.waitForURL("**/resultados");
+    await p.getByText("Busca salva neste aparelho").waitFor();
+    await p.getByRole("link", { name: "← Conversa" }).click();
+    await p.locator(".fala.eu", { hasText: "Abrir a busca salva" }).waitFor();
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    await p.getByRole("link", { name: "Retomar uma busca anterior (1)" }).waitFor(); // a de antes não se perdeu
+    await p.getByRole("link", { name: "O que mudou nas buscas salvas (1)" }).click();
+    p.on("dialog", (d) => d.accept());
+    await p.getByRole("button", { name: /^Apagar/ }).click();
+    await p.getByText("Nenhuma busca salva").waitFor();
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("resultados e favoritos", () => {
   it("lista os imóveis, guarda um favorito e o mostra na página de favoritos", async () => {
     const { p, erros } = await pagina();
@@ -378,7 +426,7 @@ describe("tema escuro e tela larga", () => {
   it("as telas principais abrem sem erro no escuro e no computador", async () => {
     for (const opcoes of [{ escuro: true }, { largura: 1280 }]) {
       const { p, erros } = await pagina(opcoes);
-      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/aprendido", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
+      for (const rota of ["/", "/resultados", "/imovel/F0001", "/favoritos", "/conversas", "/buscas", "/aprendido", "/comparar?ids=F0002,F0004,F0006", "/financiamento?id=F0001", "/financiamento/trilha", "/lista?ids=F0002,F0004", "/quanto-vale"]) {
         const r = await p.goto(rota);
         expect(r?.status(), rota).toBe(200);
         await p.waitForLoadState("networkidle");

@@ -80,7 +80,7 @@ describe("rota buscar", () => {
     const d = await (await pedir(buscar, { ids })).json();
     expect(d.itens.map((x: any) => x.id).sort()).toEqual([base[0].id, base[1].id].sort());
     expect(d.ausentes).toEqual(["nao-existe"]);
-    expect(Object.keys(d.itens[0]).sort()).toEqual(["aderencia", "etiquetas", "id", "linha", "preco", "tipo", "titulo"]);
+    expect(Object.keys(d.itens[0]).sort()).toEqual(["aderencia", "etiquetas", "id", "linha", "preco", "tipo", "titulo", "valor"]);
   });
   it("recusa o que não é um pedido", async () => {
     for (const ruim of ["isto não é json", "null", '"x"']) expect((await pedir(buscar, ruim, true)).status).toBe(400);

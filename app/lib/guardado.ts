@@ -1,9 +1,10 @@
 "use client";
-// O que o MVP 1 guarda no aparelho: a conversa, as buscas anteriores, a ficha, as memórias e os favoritos.
+// O que o MVP 1 guarda no aparelho: a conversa, as buscas anteriores, as buscas salvas, a ficha, as memórias e os favoritos.
 // No MVP 2 isto vai para o banco, por usuário.
-import { guardarConversa, lerHistorico, MAX_FALAS, type ConversaGuardada, type Fala } from "@/nucleo/historico";
+import { guardarConversa, lerHistorico, MAX_FALAS, tituloDaBusca, type ConversaGuardada, type Fala } from "@/nucleo/historico";
+import { detalheDaSalva, lerBuscas, marcarVista, salvarBusca, type BuscaSalva } from "@/nucleo/buscas";
 import { lerMemorias } from "@/nucleo/memorias";
-import type { EstadoConversa, Memoria, PerfilDeBusca } from "@/nucleo/tipos";
+import { estadoInicial, type EstadoConversa, type ImovelResumo, type Memoria, type PerfilDeBusca } from "@/nucleo/tipos";
 
 export type { Fala };
 export interface Favorito { nota: string; em: string }
@@ -44,6 +45,21 @@ export const guardado = {
     gravar("ai.sync", !!c.mudouNosFiltros);
   },
   apagarDoHistorico(em: string): ConversaGuardada[] { const l = guardado.historico().filter((c) => c.em !== em); gravarHistorico(l); return l; },
+  buscas: (): BuscaSalva[] => lerBuscas(ler<unknown>("ai.buscas", [])),
+  // "cheia" = já há o máximo; "sem-espaco" = o aparelho não deixou gravar
+  salvarBusca(perfil: PerfilDeBusca, itens: ImovelResumo[]): "salva" | "cheia" | "sem-espaco" {
+    const l = salvarBusca(guardado.buscas(), perfil, itens, new Date().toISOString());
+    return l == null ? "cheia" : gravar("ai.buscas", l) ? "salva" : "sem-espaco";
+  },
+  marcarBuscaVista(em: string, itens: ImovelResumo[]): BuscaSalva[] { gravar("ai.buscas", marcarVista(guardado.buscas(), em, itens, new Date().toISOString())); return guardado.buscas(); },
+  apagarBusca(em: string): BuscaSalva[] { gravar("ai.buscas", guardado.buscas().filter((b) => b.em !== em)); return guardado.buscas(); },
+  // a conversa de agora vai para as anteriores; a nova começa com a busca salva e sincroniza ao voltar para ela
+  abrirBusca(b: BuscaSalva): void {
+    guardado.arquivarConversa();
+    const texto = `Abrir a busca salva: ${[tituloDaBusca(b.perfil), detalheDaSalva(b.perfil)].filter(Boolean).join(" · ")}`;
+    guardado.salvarConversa(b.perfil, estadoInicial(), [{ de: "eu", texto }]);
+    gravar("ai.sync", true);
+  },
   apagarConversa() { for (const k of ["ai.perfil", "ai.estado", "ai.falas", "ai.sync"]) try { localStorage.removeItem(k); } catch {} },
-  apagarTudo() { for (const k of ["ai.perfil", "ai.estado", "ai.falas", "ai.sync", "ai.memorias", "ai.favoritos", "ai.historico"]) try { localStorage.removeItem(k); } catch {} },
+  apagarTudo() { for (const k of ["ai.perfil", "ai.estado", "ai.falas", "ai.sync", "ai.memorias", "ai.favoritos", "ai.historico", "ai.buscas"]) try { localStorage.removeItem(k); } catch {} },
 };

@@ -14,6 +14,7 @@ export default function Chat() {
   const [ocupado, setOcupado] = useState(false);
   const [contagem, setContagem] = useState<number | null>(null);
   const [anteriores, setAnteriores] = useState(0);
+  const [salvas, setSalvas] = useState(0);
   const ref = useRef<{ perfil: PerfilDeBusca; estado: EstadoConversa; memorias: Memoria[]; falas: Fala[] }>({ perfil: perfilVazio(), estado: estadoInicial(), memorias: [], falas: [] });
   const fimRef = useRef<HTMLDivElement>(null);
   const { fav, alternar } = useFavoritos();
@@ -57,7 +58,7 @@ export default function Chat() {
     if (iniciou.current) return;
     iniciou.current = true;
     const s = ref.current;
-    s.memorias = guardado.memorias(); setAnteriores(guardado.historico().length);
+    s.memorias = guardado.memorias(); setAnteriores(guardado.historico().length); setSalvas(guardado.buscas().length);
     const perfil = guardado.perfil(), estado = guardado.estado(), antigas = guardado.falas();
     if (perfil && estado && antigas.length) {
       s.perfil = perfil; s.estado = estado; s.falas = antigas; setFalas(antigas); setContagem(estado.ultimaContagem);
@@ -82,6 +83,7 @@ export default function Chat() {
       </header>
       <main className="conversa" aria-live="polite">
         {anteriores > 0 && <Link className="anteriores" href="/conversas">Retomar uma busca anterior ({anteriores})</Link>}
+        {salvas > 0 && <Link className="anteriores" href="/buscas">O que mudou nas buscas salvas ({salvas})</Link>}
         {falas.map((f, k) => f.de === "eu" ? (
           <div key={k} className="fala eu">{f.texto}</div>
         ) : (

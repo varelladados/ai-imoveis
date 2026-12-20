@@ -29,7 +29,7 @@ export default function Favoritos() {
   }, []);
 
   const apagarTudo = () => {
-    if (!confirm("Apagar deste aparelho a conversa, as buscas anteriores, os favoritos e o que o AÍ! aprendeu com você?")) return;
+    if (!confirm("Apagar deste aparelho a conversa, as buscas anteriores, as buscas salvas, os favoritos e o que o AÍ! aprendeu com você?")) return;
     guardado.apagarTudo(); location.href = "/";
   };
   const visiveis = itens?.filter((i) => ids.split(",").includes(i.id)) ?? [];
@@ -73,7 +73,8 @@ export default function Favoritos() {
         )}
         {ausentes.length > 0 && <p className="sub" style={{ marginTop: 12 }}>{ausentes.length} favorito(s) saíram da base e não aparecem mais.</p>}
         {itens?.length === 0 && <p className="vazio">Nada guardado ainda. Na lista de resultados, toque no coração de um imóvel.</p>}
-        <Link className="botao claro" style={{ marginTop: 28 }} href="/aprendido">O que o AÍ! aprendeu com você</Link>
+        <Link className="botao claro" style={{ marginTop: 28 }} href="/buscas">Buscas salvas</Link>
+        <Link className="botao claro" href="/aprendido">O que o AÍ! aprendeu com você</Link>
         <button className="botao claro" onClick={apagarTudo}>Apagar tudo deste aparelho</button>
       </main>
     </>

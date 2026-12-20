@@ -187,3 +187,10 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .buscas-acoes { display: flex; gap: 8px; margin-top: 10px; }
 .buscas-acoes .acao { min-height: 44px; padding: 8px 16px; border-radius: var(--raio-p); border: 1px solid var(--linha); font-size: .92rem; }
 .buscas-acoes .acao.forte { background: var(--marca); color: var(--marca-tinta); border-color: transparent; font-weight: 600; }
+/* buscas salvas */
+.buscas p.novidades { margin-top: 8px; font-weight: 600; }
+.buscas .cartoes:empty { display: none; }
+.buscas .cartoes { margin-top: 10px; }
+.buscas .cartao h3 { overflow-wrap: anywhere; }
+p.mudanca { margin: 6px 0 0; font-size: .88rem; font-weight: 600; color: var(--marca); }
+.salvar-busca { margin: 0 0 14px; }

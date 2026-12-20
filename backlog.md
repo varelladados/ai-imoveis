@@ -50,7 +50,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 
 ## MVP 3: paridade e dado real (0.4.0)
 
-- [ ] Salvar busca e alertas (e-mail e push)
+- [ ] Salvar busca e alertas (e-mail e push). **A parte do aparelho ficou pronta em 2026-12-19, num ramo local, ainda não publicada:** "Salvar esta busca" nos resultados guarda até 10 buscas no aparelho, e `/buscas` mostra o que mudou desde a última vez (novo, baixou ou subiu de preço, saiu do ar, não atende mais). "Já vi" zera a comparação. Regra em `nucleo/buscas.ts`, testes em `testes/buscas.test.ts`. Com o seed, que não muda, a tela sempre diz "Nada mudou". Faltam os avisos por e-mail e push, que dependem de conta
 - [ ] Mapa: busca e página do imóvel
 - [ ] Voz no chat
 - [x] Compartilhar imóvel e lista de favoritos. Feito em 2026-12-17: botão "Compartilhar este imóvel" na página do imóvel e "Compartilhar a lista" nos favoritos; usa o menu de compartilhar do celular e, sem ele, copia o link. O link leva só códigos de anúncio (`/imovel/F0001`, `/lista?ids=…`, até 30); anotação, busca e quem mandou não vão. Quem recebe a lista vê os imóveis e guarda um a um ou todos nos favoritos dele. Regra em `nucleo/codigos.ts` (5 testes, que também servem ao comparador e à simulação) e 2 testes de ponta a ponta

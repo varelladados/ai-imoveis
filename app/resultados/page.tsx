@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { perfilVazio, type ImovelResumo, type Op, type PerfilDeBusca } from "@/nucleo/tipos";
 import type { FiltroDinamico } from "@/nucleo/aderencia";
 import { aplicarOps } from "@/nucleo/perfil/ops";
+import { MAX_BUSCAS, mesmaBusca } from "@/nucleo/buscas";
 import { brl, rotuloAtributo } from "@/nucleo/texto";
 import { guardado } from "../lib/guardado";
 import { Cartao, useFavoritos } from "../lib/Cartao";
@@ -50,6 +51,9 @@ export default function Resultados() {
   const [itens, setItens] = useState<ImovelResumo[] | null>(null);
   const [filtros, setFiltros] = useState<FiltroDinamico[]>([]);
   const [falhou, setFalhou] = useState(false);
+  const [itensDe, setItensDe] = useState<PerfilDeBusca | null>(null); // a ficha que deu estes itens
+  const [salva, setSalva] = useState(false);
+  const [erroAoSalvar, setErroAoSalvar] = useState("");
   const { fav, alternar } = useFavoritos();
 
   const buscar = useCallback(async (p: PerfilDeBusca) => {
@@ -57,11 +61,19 @@ export default function Resultados() {
       const r = await fetch("/api/buscar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ perfil: p }) });
       if (!r.ok) throw new Error(String(r.status));
       const d = await r.json();
-      setItens(d.itens ?? []); setFiltros(d.filtros ?? []); setFalhou(false);
+      setItens(d.itens ?? []); setItensDe(p); setFiltros(d.filtros ?? []); setFalhou(false);
     } catch { setFalhou(true); } // sem rede ou servidor fora: avisa em vez de ficar em "Buscando…"
   }, []);
 
   useEffect(() => { const p = guardado.perfil() ?? perfilVazio(); setPerfil(p); buscar(p); }, [buscar]);
+
+  useEffect(() => { setErroAoSalvar(""); setSalva(!!perfil && guardado.buscas().some((b) => mesmaBusca(b.perfil, perfil))); }, [perfil]);
+  const salvar = () => {
+    if (!perfil || !itens) return;
+    const r = guardado.salvarBusca(perfil, itens);
+    setSalva(r === "salva");
+    setErroAoSalvar(r === "cheia" ? `Você já tem ${MAX_BUSCAS} buscas salvas. Apague uma para salvar esta.` : r === "sem-espaco" ? "O aparelho não deixou guardar a busca." : "");
+  };
 
   const mudar = (ops: Op[]) => {
     if (!perfil) return;
@@ -89,6 +101,10 @@ export default function Resultados() {
             <button key={a.rotulo} className="ativo" onClick={() => mudar(a.ops)} aria-label={`Tirar ${a.rotulo}`}>{a.rotulo}<span aria-hidden>×</span></button>
           ))}
         </div>
+        {ativos.length > 0 && (salva
+          ? <p className="sub" role="status">Busca salva neste aparelho. <Link className="nota-link" href="/buscas">Ver buscas salvas</Link></p>
+          : <button className="botao claro salvar-busca" disabled={falhou || itensDe !== perfil} onClick={salvar}>Salvar esta busca</button>)}
+        {erroAoSalvar && <p className="sub" role="alert">{erroAoSalvar} <Link className="nota-link" href="/buscas">Ver buscas salvas</Link></p>}
         {filtros.length > 0 && (
           <details className="filtros">
             <summary>Filtrar pelo que existe nestes resultados <span aria-hidden>▾</span></summary>
