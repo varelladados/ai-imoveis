@@ -187,3 +187,16 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .buscas-acoes { display: flex; gap: 8px; margin-top: 10px; }
 .buscas-acoes .acao { min-height: 44px; padding: 8px 16px; border-radius: var(--raio-p); border: 1px solid var(--linha); font-size: .92rem; }
 .buscas-acoes .acao.forte { background: var(--marca); color: var(--marca-tinta); border-color: transparent; font-weight: 600; }
+/* oficina do dicionário (só no computador do dono) */
+.oficina input { width: 100%; font: inherit; color: var(--tinta); background: var(--papel); border: 1.5px solid var(--linha); border-radius: 12px; padding: 10px 12px; min-height: 46px; margin-top: 6px; }
+.oficina .caixa { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 14px; margin: 14px 0; }
+.oficina h2 { font-size: 1.1rem; margin: 22px 0 0; }
+.oficina h2 small { font-weight: 400; opacity: .7; }
+.oficina h3 { font-size: 1rem; margin: 0; }
+.oficina .opcoes { margin: 8px 0; }
+.oficina .opcao.nova { border-color: var(--marca); color: var(--marca); font-weight: 700; }
+.oficina .opcao.tirada { text-decoration: line-through; opacity: .7; }
+.oficina li form { display: flex; gap: 8px; align-items: center; }
+.oficina li form input { margin: 0; min-width: 0; }
+.oficina li form .acao { flex: none; min-height: 44px; padding: 8px 14px; white-space: nowrap; border: 1px solid var(--linha); border-radius: var(--raio-p); }
+.oficina code { overflow-wrap: anywhere; }

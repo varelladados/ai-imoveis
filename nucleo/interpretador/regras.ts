@@ -1,7 +1,7 @@
 // Interpretador por regras: transforma a mensagem em operações na ficha,
 // usando o dicionário e padrões de texto. Sem IA. O que não entende, não chuta.
 import type { Escolha, Memoria, Op, Peso, PerfilDeBusca } from "../tipos";
-import { FORMAS, type Entrada } from "../dicionario";
+import { FORMAS, type Entrada, type Forma } from "../dicionario";
 import { normalizar } from "../texto";
 
 export interface Contexto { perfil: PerfilDeBusca; memorias: Memoria[]; aguardando: string[] }
@@ -12,6 +12,8 @@ export interface Interpretacao {
   ambiguos: Entrada[];
   usouMemoria: string[];
   entendeu: boolean;
+  lidas?: Forma[]; // as formas do dicionário achadas na frase, para a oficina explicar
+  sobra?: string; // o que nenhuma regra usou
 }
 export interface Interpretador { id: string; interpretar(texto: string, ctx: Contexto): Promise<Interpretacao> }
 
@@ -91,7 +93,8 @@ function pesoPeloContexto(t: string, i: number, n: number, padrao: Peso | undefi
   return padrao ?? "obrigatorio";
 }
 
-export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Interpretacao {
+export function interpretarPorRegras(textoOriginal: string, ctx: Contexto, formas: Forma[] = FORMAS): Interpretacao {
+  const lidas: Forma[] = [];
   const ops: Op[] = [], opsMemoria: Op[] = [], ambiguos: Entrada[] = [], usouMemoria: string[] = [];
   const tx = new Texto(normalizar(textoOriginal));
   let t = tx.t;
@@ -149,7 +152,7 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Inte
   });
 
   // 4. dicionário, formas mais longas primeiro
-  for (const { forma, entrada: e } of FORMAS) {
+  for (const { forma, entrada: e } of formas) {
     let de = 0;
     for (;;) {
       const i = t.indexOf(forma, de);
@@ -158,6 +161,7 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Inte
       const antes = i === 0 ? " " : t[i - 1], depois = t[i + forma.length] ?? " ";
       if (/[a-z0-9]/.test(antes) || /[a-z0-9]/.test(depois) || !tx.livre(i, forma.length)) continue;
       tx.marca(i, forma.length);
+      lidas.push({ forma, entrada: e });
       if (e.k === "intencao") ops.push({ op: "set", caminho: "intencao", valor: e.val });
       else if (e.k === "tipo") ops.push({ op: "add", caminho: "tipo", valor: e.val });
       else if (e.k === "bairro") ops.push({ op: "add", caminho: "localizacao.bairros", valor: e.val });
@@ -195,7 +199,7 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto): Inte
   else if (/\b(ver assim mesmo|assim mesmo|pode mostrar)\b/.test(t)) fluxo = "ver_assim_mesmo";
   else if (/^(e isso|isso|isso mesmo|sim|pode ser|ok|perfeito|ta otimo|ta bom|ta certo|exato|certo|beleza|show|fechou)\b/.test(resto) || (ops.length > 0 && /^(e isso|isso mesmo|sim)\b/.test(t))) fluxo = "confirmar_previa";
 
-  return { ops, opsMemoria, fluxo, ambiguos, usouMemoria, entendeu: ops.length + opsMemoria.length > 0 || !!fluxo };
+  return { ops, opsMemoria, fluxo, ambiguos, usouMemoria, entendeu: ops.length + opsMemoria.length > 0 || !!fluxo, lidas, sobra: resto };
 }
 
 export const interpretadorRegras: Interpretador = {

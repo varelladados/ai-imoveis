@@ -20,10 +20,11 @@ export const ENTRADAS: Entrada[] = [
 ];
 
 // formas mais longas primeiro: "varanda gourmet" ganha de "varanda"
-export const FORMAS: Forma[] = ENTRADAS
+export const montarFormas = (entradas: Entrada[]): Forma[] => entradas
   .flatMap((e) => [e.t, ...e.v].map((f) => ({ forma: normalizar(f), entrada: e })))
   .filter((f, i, l) => f.forma && l.findIndex((x) => x.forma === f.forma) === i)
   .sort((a, b) => b.forma.length - a.forma.length);
+export const FORMAS: Forma[] = montarFormas(ENTRADAS);
 
 export const totalDeFormas = () => FORMAS.length;
 
