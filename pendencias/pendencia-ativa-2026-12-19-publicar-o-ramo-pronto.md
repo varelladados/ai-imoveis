@@ -15,7 +15,7 @@ O envio da `master` atualiza o site e deixa o código no repositório público, 
 
 ## O que fazer
 
-Com o "sim": no `backlog.md`, trocar "ainda não publicada" por publicada nos itens (busca no arquivo por "ainda não publicad") e commitar; `git checkout master`, `git merge --ff-only pronto-para-publicar`, `git push`. Depois conferir no ar `/`, `/resultados` e `/buscas` (200) e `/dicionario` (404), abrir o mapa e ditar uma frase num celular. Para publicar sem o mapa ou sem o ditado, desfazer antes o commit dele com `git revert` (`c360899` para o mapa, `56557af` para o ditado) e rodar os testes. Os ramos `salvar-busca` e `oficina-dicionario` já estão contidos neste.
+Com o "sim": no `backlog.md`, trocar "ainda não publicada" por publicada nos itens (busca no arquivo por "ainda não publicad") e commitar; `git checkout master`, `git merge --ff-only pronto-para-publicar`, `git push`. Depois conferir no ar `/`, `/resultados` e `/buscas` (200) e `/dicionario` (404), abrir o mapa e ditar uma frase num celular. Para publicar sem o mapa ou sem o ditado, desfazer antes o commit dele com `git revert` (`c360899` para o mapa, `56557af` para o ditado) e rodar os testes. Testado: o do mapa sai limpo; o do ditado dá conflito só em `e2e/telas.e2e.ts`, onde basta apagar o bloco "voz no chat". Os ramos `salvar-busca` e `oficina-dicionario` já estão contidos neste.
 
 ## Decisão
 
