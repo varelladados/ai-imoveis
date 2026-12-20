@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 
 const numero = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v));
 const inteiro = (v) => { const n = numero(v); return n === null ? null : Math.round(n); };
-// "2 quartos" escrito no anúncio; "2 a 3 quartos" ou "2 ou 3 quartos" não é um número
-const noTexto = (t, palavra) => { const m = t.match(new RegExp(`(?<!\\d|\\d\\s*(?:a|ou|e|-|/)\\s*)(\\d)\\s*(?:${palavra})`, "i")); return m ? Number(m[1]) : null; };
+// "2 quartos" escrito no anúncio; "2 a 3 quartos" ou "2 ou 3 quartos" não é um número, nem um texto que diz dois números diferentes
+const noTexto = (t, palavra) => { const n = new Set([...t.matchAll(new RegExp(`(?<!\\d|\\d\\s*(?:a|ou|e|-|/)\\s*)(\\d)\\s*(?:${palavra})`, "gi"))].map((m) => Number(m[1]))); return n.size === 1 ? [...n][0] : null; };
 
 const origem = process.argv[2];
 if (!origem) { console.error("Informe o caminho do JSON de origem."); process.exit(1); }
