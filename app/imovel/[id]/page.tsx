@@ -7,6 +7,7 @@ import { brl, NOME_TIPO, ROTULOS, rotuloAtributo } from "@/nucleo/texto";
 import { tagsDoImovel } from "@/nucleo/vibes";
 import { Guardar } from "./Guardar";
 import { CopiarFicha } from "./CopiarFicha";
+import { PedirVisita } from "./PedirVisita";
 import { fichaParaIA } from "@/nucleo/ficha";
 import { Compartilhar } from "../../lib/Compartilhar";
 import { caminhoDoImovel } from "@/nucleo/codigos";
@@ -18,7 +19,8 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
   const nome = NOME_TIPO[i.tipo];
   const titulo = `${nome[0].toUpperCase()}${nome.slice(1)} · ${i.endereco}`;
   const aluguel = i.intencao === "alugar";
-  const contato = contatoDoImovel(i, `Olá! Vi no AÍ! Imóveis o anúncio ${i.id} (${titulo}, ${i.bairro}) e queria mais informações.`);
+  const anuncio = `${i.id} (${titulo}, ${i.bairro})`;
+  const contato = contatoDoImovel(i, `Olá! Vi no AÍ! Imóveis o anúncio ${anuncio} e queria mais informações.`);
   const carac: [string, string][] = [];
   if (i.quartos) carac.push(["Quartos", String(i.quartos)]);
   if (i.suites) carac.push(["Suítes", String(i.suites)]);
@@ -65,6 +67,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         {!aluguel && <Link className="botao claro" href={`/financiamento?id=${i.id}`}>Simular financiamento</Link>}
         {contato.tipo === "anuncio" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Ver o anúncio original</a>}
         {contato.tipo === "whatsapp" && <a className="botao" href={contato.href} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>}
+        {contato.tipo === "whatsapp" && <PedirVisita anuncio={anuncio} imovel={{ intencao: i.intencao, tipo: i.tipo }} whatsapp={contato.href.split("?")[0]} />}
         {i.fonte === "seed" && <p className="aviso">Demonstração: este imóvel é fictício e não tem contato.</p>}
       </main>
     </>

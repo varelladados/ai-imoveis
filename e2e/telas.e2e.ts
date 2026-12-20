@@ -2,11 +2,15 @@
 // Cobre a conversa, os resultados, a página do imóvel, os favoritos, o "Quanto vale", o manifesto
 // e os cinco ajustes de 2026-12-17 (limite de pedidos, contato do fictício, agentRules, sharp, rotas).
 // Rodam contra o app montado (next build + next start), como na Vercel; veja e2e/servidor.ts.
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { abrirNavegador, anotarPedidos, BASE, larguraExcedente, novoContexto, vigiarErros } from "./comum";
+import { AMBIENTE } from "./servidor";
 
 const CAPTURAS = "e2e/.capturas";
 const md5 = (f: string) => createHash("md5").update(readFileSync(f)).digest("hex");
@@ -283,6 +287,46 @@ describe("página do imóvel fictício (ajuste do contato)", () => {
     const r = await p.goto("/imovel/NAO-EXISTE");
     expect(r?.status()).toBe(404);
     await p.context().close();
+  });
+});
+
+describe("pedido de visita", () => {
+  // servidor à parte, com um imóvel inventado de fonte "privada": só os de fonte real têm WhatsApp
+  it("monta a mensagem com os dias e a busca, sem o orçamento, e não envia nada", async () => {
+    const base = "http://localhost:3219", dir = mkdtempSync(join(tmpdir(), "visita-")), arquivo = join(dir, "imoveis.json");
+    const seed = JSON.parse(readFileSync("dados/seed/imoveis.json", "utf8"));
+    const modelo = seed.find((x: any) => x.intencao === "alugar" && x.tipo === "apartamento");
+    writeFileSync(arquivo, JSON.stringify([{ ...modelo, id: "T0001", fonte: "privada", url: undefined, whatsapp: "5561900000000", endereco: "Rua de Teste", anunciante: "Teste" }]));
+    const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", "3219"],
+      { env: { ...AMBIENTE, AI_FONTE_PRIVADA: "1", AI_FONTE_PRIVADA_ARQUIVO: arquivo }, stdio: "ignore", windowsHide: true });
+    try {
+      await expect.poll(() => fetch(base + "/manifest.webmanifest").then((r) => r.status, () => 0), { timeout: 30_000 }).toBe(200);
+      const { p, erros } = await pagina();
+      await p.addInitScript(() => localStorage.setItem("ai.perfil", JSON.stringify({
+        intencao: "alugar", tipo: ["apartamento"], localizacao: { regioes: [], bairros: [], quadras: [], referencias: [], qualquer: true },
+        orcamento: { max: 4321, base: "pacote" }, porte: { quartos_min: 2 }, atributos: [{ chave: "varanda", valor: true, peso: "obrigatorio" }],
+      })));
+      await p.goto(base + "/imovel/T0001");
+      await p.waitForLoadState("networkidle");
+      const pedidos = anotarPedidos(p);
+      await p.getByText("Pedir uma visita").click();
+      const texto = p.locator(".visita blockquote");
+      await expect.poll(() => texto.innerText()).toContain("O que procuro: 2 quartos ou mais, ");
+      expect(await texto.innerText()).toContain("Quais horários você tem?");
+      await p.getByRole("button", { name: "no sábado" }).click();
+      await p.getByRole("button", { name: "de manhã" }).click();
+      await expect.poll(() => texto.innerText()).toContain("Posso no sábado, de manhã.");
+      expect(await texto.innerText()).not.toMatch(/4\.?321|R\$/);
+      const href = await p.getByRole("link", { name: "Abrir no WhatsApp" }).getAttribute("href");
+      expect(href).toBe("https://wa.me/5561900000000?text=" + encodeURIComponent(await texto.innerText()));
+      expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+      await p.locator(".visita").screenshot({ path: `${CAPTURAS}/visita.png` });
+      await p.getByRole("checkbox", { name: /Contar o que procuro/ }).uncheck();
+      await expect.poll(() => texto.innerText()).not.toContain("O que procuro");
+      expect(pedidos).toEqual([]);
+      expect(erros).toEqual([]);
+      await p.context().close();
+    } finally { next.kill(); rmSync(dir, { recursive: true, force: true }); }
   });
 });
 

@@ -31,13 +31,13 @@ export class FonteComposta implements PropertySource {
 export const fonteSeed = (): PropertySource => new FonteEmMemoria("seed", seed as unknown as Imovel[]);
 
 // Fonte privada: dados/privado/imoveis.json, fora do git. Só existe no computador
-// do dono; no site público o arquivo não existe e a fonte simplesmente não entra.
+// do dono (AI_FONTE_PRIVADA_ARQUIVO troca o caminho; os testes usam um imóvel inventado); no site público o arquivo não existe e a fonte simplesmente não entra.
 async function fontePrivada(): Promise<PropertySource | null> {
   if (process.env.AI_FONTE_PRIVADA !== "1") return null;
   try {
     const { readFile } = await import("node:fs/promises");
     const { join } = await import("node:path");
-    const txt = await readFile(join(process.cwd(), "dados", "privado", "imoveis.json"), "utf-8");
+    const txt = await readFile(process.env.AI_FONTE_PRIVADA_ARQUIVO || join(process.cwd(), "dados", "privado", "imoveis.json"), "utf-8");
     return new FonteEmMemoria("privada", JSON.parse(txt) as Imovel[]);
   } catch { return null; }
 }

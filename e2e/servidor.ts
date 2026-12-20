@@ -10,7 +10,7 @@ import { constants, setPriority } from "node:os";
 import { BASE, PORTA } from "./comum";
 
 const NEXT = "node_modules/next/dist/bin/next";
-const AMBIENTE = {
+export const AMBIENTE = {
   ...process.env,
   AI_FONTE_PRIVADA: "0", AI_PROVIDER: "regras", OFICINA_DICIONARIO: "1", LIMITE_CONVERSA_POR_MINUTO: "40",
   NEXT_TELEMETRY_DISABLED: "1", QV_NOME: "", QV_CRECI: "", QV_WHATSAPP: "",
