@@ -5,8 +5,10 @@ import { perfilVazio, type ImovelResumo, type Op, type PerfilDeBusca } from "@/n
 import type { FiltroDinamico } from "@/nucleo/aderencia";
 import { aplicarOps } from "@/nucleo/perfil/ops";
 import { MAX_BUSCAS, mesmaBusca } from "@/nucleo/buscas";
+import { opsSoEsteBairro, type DadosDoMapa } from "@/nucleo/mapa";
 import { brl, rotuloAtributo } from "@/nucleo/texto";
 import { guardado } from "../lib/guardado";
+import { Mapa } from "../lib/Mapa";
 import { Cartao, useFavoritos } from "../lib/Cartao";
 
 interface Ativo { rotulo: string; ops: Op[] }
@@ -50,6 +52,7 @@ export default function Resultados() {
   const [perfil, setPerfil] = useState<PerfilDeBusca | null>(null);
   const [itens, setItens] = useState<ImovelResumo[] | null>(null);
   const [filtros, setFiltros] = useState<FiltroDinamico[]>([]);
+  const [mapa, setMapa] = useState<(DadosDoMapa & { ficticio: boolean }) | null>(null);
   const [falhou, setFalhou] = useState(false);
   const [itensDe, setItensDe] = useState<PerfilDeBusca | null>(null); // a ficha que deu estes itens
   const [salva, setSalva] = useState(false);
@@ -61,7 +64,7 @@ export default function Resultados() {
       const r = await fetch("/api/buscar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ perfil: p }) });
       if (!r.ok) throw new Error(String(r.status));
       const d = await r.json();
-      setItens(d.itens ?? []); setItensDe(p); setFiltros(d.filtros ?? []); setFalhou(false);
+      setItens(d.itens ?? []); setItensDe(p); setFiltros(d.filtros ?? []); setMapa(d.mapa ?? null); setFalhou(false);
     } catch { setFalhou(true); } // sem rede ou servidor fora: avisa em vez de ficar em "Buscando…"
   }, []);
 
@@ -121,6 +124,9 @@ export default function Resultados() {
             ))}
           </details>
         )}
+        {mapa && <Mapa pontos={mapa.pontos} semPonto={mapa.semPonto} ficticio={mapa.ficticio} contar
+          // com quadra na ficha, trocar pelo bairro inteiro traria mais imóveis do que o número do mapa diz
+          aoEscolher={mapa.pontos.length > 1 && !perfil.localizacao.quadras.length ? (bairro) => mudar(opsSoEsteBairro(bairro)) : undefined} />}
         <div className="cartoes lista">
           {itens?.map((i) => <Cartao key={i.id} i={i} favorito={!!fav[i.id]} aoFavoritar={alternar} />)}
         </div>

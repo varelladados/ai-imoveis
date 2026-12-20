@@ -1,0 +1,27 @@
+{
+  "_leia": "Centro aproximado de cada bairro (latitude, longitude), para o mapa. Pontos tirados do OpenStreetMap em 2026-12-19 (© colaboradores do OpenStreetMap, licença ODbL). É o centro do bairro, nunca a posição de um imóvel. Bairro que não está aqui fica fora do mapa, e a tela diz quantos ficaram. Em blocos, o serviço que desenha o mapa: trocar de serviço é trocar estas linhas.",
+  "blocos": {
+    "url": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "zoom_max": 19,
+    "credito": "© colaboradores do OpenStreetMap",
+    "credito_url": "https://www.openstreetmap.org/copyright"
+  },
+  "bairros": {
+    "Águas Claras": [-15.8419, -48.0281],
+    "Asa Norte": [-15.7627, -47.8839],
+    "Asa Sul": [-15.8169, -47.9000],
+    "Cruzeiro": [-15.7907, -47.9374],
+    "Guará": [-15.8235, -47.9768],
+    "Jardim Botânico": [-15.8638, -47.7885],
+    "Lago Norte": [-15.7342, -47.8641],
+    "Lago Sul": [-15.8391, -47.8755],
+    "Noroeste": [-15.7506, -47.9125],
+    "Park Sul": [-15.8298, -47.9574],
+    "Setor Comercial Sul": [-15.7971, -47.8894],
+    "Sobradinho": [-15.6500, -47.7848],
+    "Sudoeste": [-15.8002, -47.9243],
+    "Taguatinga": [-15.8335, -48.0565],
+    "Vicente Pires": [-15.8135, -48.0156],
+    "Vila Planalto": [-15.7926, -47.8502]
+  }
+}

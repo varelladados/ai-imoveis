@@ -9,6 +9,8 @@ import { Guardar } from "./Guardar";
 import { CopiarFicha } from "./CopiarFicha";
 import { PedirVisita } from "./PedirVisita";
 import { fichaParaIA } from "@/nucleo/ficha";
+import { Mapa } from "../../lib/Mapa";
+import { pontosDoMapa } from "@/nucleo/mapa";
 import { Compartilhar } from "../../lib/Compartilhar";
 import { caminhoDoImovel } from "@/nucleo/codigos";
 
@@ -53,6 +55,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
         <div className="caracteristicas">
           {carac.map(([k, v]) => <div key={k}><small>{k}</small>{v}</div>)}
         </div>
+        <Mapa pontos={pontosDoMapa([i]).pontos} ficticio={i.fonte === "seed"} />
         {tags.length > 0 && (
           <section className="combina" aria-labelledby="combina">
             <h2 id="combina">Combina com quem procura</h2>

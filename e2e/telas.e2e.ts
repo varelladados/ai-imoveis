@@ -68,6 +68,62 @@ describe("busca por vibe", () => {
   });
 });
 
+// Os blocos do mapa nunca saem de verdade nos testes: uma imagem cinza responde no lugar do serviço.
+const BLOCO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8c+bMfwAGgAL+lBqZ5QAAAABJRU5ErkJggg==", "base64");
+async function blocosDeMentira(p: Page): Promise<string[]> {
+  const pedidos: string[] = [];
+  await p.route("https://tile.openstreetmap.org/**", (r) => { pedidos.push(r.request().url()); return r.fulfill({ contentType: "image/png", body: BLOCO }); });
+  return pedidos;
+}
+
+describe("mapa por bairro", () => {
+  it("só carrega quando a pessoa pede, conta por bairro, e tocar num bairro filtra", async () => {
+    const { p, erros } = await pagina();
+    const blocos = await blocosDeMentira(p);
+    await p.goto("/resultados");
+    const abrir = p.getByRole("button", { name: "Ver no mapa" });
+    await abrir.waitFor({ timeout: 30_000 });
+    await p.getByText("recebe o IP do aparelho").waitFor();
+    expect(blocos).toEqual([]);
+    await abrir.click();
+    const noroeste = p.getByRole("button", { name: /^Ver só Noroeste: \d+ imóveis$/ });
+    await noroeste.waitFor();
+    await expect.poll(() => blocos.length).toBeGreaterThan(0);
+    const credito = p.getByRole("link", { name: "© colaboradores do OpenStreetMap" });
+    expect(await credito.getAttribute("href")).toBe("https://www.openstreetmap.org/copyright");
+    expect(await credito.isVisible()).toBe(true);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.locator(".mapa-caixa").scrollIntoViewIfNeeded();
+    expect(await p.locator(".mapa-ponto").first().evaluate((e) => getComputedStyle(e).display)).toBe("grid"); // o CSS do Leaflet desfazia o centro do número
+    await p.screenshot({ path: `${CAPTURAS}/mapa-resultados.png` });
+    const n = Number((await noroeste.getAttribute("aria-label"))!.match(/\d+/)![0]);
+    await noroeste.focus(); // pelo teclado, que é o caminho de quem não usa o dedo
+    await p.keyboard.press("Enter");
+    await p.getByRole("button", { name: "Tirar Noroeste" }).waitFor();
+    await expect.poll(() => p.locator("h1").innerText()).toBe(`${n} imóveis`);
+    await expect.poll(() => p.locator(".mapa-ponto").count()).toBe(1);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+
+  it("na página do imóvel mostra o centro do bairro e diz que não é o lugar do imóvel", async () => {
+    const { p, erros } = await pagina({ escuro: true });
+    const blocos = await blocosDeMentira(p);
+    await p.goto("/imovel/F0001");
+    await p.getByRole("button", { name: "Ver no mapa" }).click();
+    await p.getByText("O ponto é o centro do bairro, não o lugar do imóvel. Os imóveis são fictícios.").waitFor();
+    await p.locator(".mapa-ponto").waitFor();
+    await expect.poll(() => blocos.length).toBeGreaterThan(0);
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.locator(".mapa-caixa").scrollIntoViewIfNeeded();
+    await p.screenshot({ path: `${CAPTURAS}/mapa-imovel.png` });
+    await p.getByRole("button", { name: "Fechar o mapa" }).click();
+    expect(await p.locator(".mapa").count()).toBe(0);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("voz no chat", () => {
   // um reconhecimento de mentira no lugar do navegador: nenhum áudio é captado nem enviado
   const comVoz = (p: Page) => p.addInitScript(() => {

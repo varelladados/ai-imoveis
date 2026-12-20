@@ -215,6 +215,13 @@ p.mudanca { margin: 6px 0 0; font-size: .88rem; font-weight: 600; color: var(--m
 .oficina li form input { margin: 0; min-width: 0; }
 .oficina li form .acao { flex: none; min-height: 44px; padding: 8px 14px; white-space: nowrap; border: 1px solid var(--linha); border-radius: var(--raio-p); }
 .oficina code { overflow-wrap: anywhere; }
+/* mapa por bairro */
+.mapa-caixa { margin: 4px 0 14px; }
+.mapa-caixa .sub { margin: 8px 0 0; font-size: .86rem; }
+.mapa { height: 340px; margin-top: 10px; border: 1px solid var(--linha); border-radius: var(--raio); position: relative; z-index: 0; }
+.mapa a { color: #0e6b4f; }
+.mapa .mapa-ponto { display: grid; place-items: center; border-radius: 50%; background: #0e6b4f; color: #fff; border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0, 0, 0, .4); font: 700 .85rem system-ui, sans-serif; }
+.mapa-ponto:focus-visible { outline: 3px solid #1c2520; outline-offset: 2px; }
 /* ditado na conversa */
 .entrada button.microfone { background: var(--papel); color: var(--marca); border: 1.5px solid var(--linha); display: grid; place-items: center; }
 .entrada button.microfone[aria-pressed="true"] { background: var(--alerta); color: var(--papel); border-color: transparent; }

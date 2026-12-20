@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { fontePadrao } from "@/nucleo/fontes";
 import { filtrosDinamicos, ordenar, resumir } from "@/nucleo/aderencia";
+import { pontosDoMapa } from "@/nucleo/mapa";
 import { perfilSchema, perfilVazio } from "@/nucleo/tipos";
 
 // perfil -> resultados ordenados + filtros dinâmicos; ids -> resumos (favoritos)
@@ -21,5 +22,6 @@ export async function POST(req: Request) {
     contagem: achados.length,
     itens: ordenar(achados, perfil).map((a) => resumir(a, perfil)),
     filtros: filtrosDinamicos(achados),
+    mapa: { ...pontosDoMapa(achados), ficticio: achados.every((i) => i.fonte === "seed") },
   });
 }
