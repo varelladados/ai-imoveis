@@ -1,0 +1,7 @@
+{
+  "_leia_me": "Tags que nenhum dado do anúncio sustenta: só existem se o anunciante escrever e confirmar. t = nome da tag; v = jeitos de dizer. Somam-se às de vibes.json na hora de ler o texto dele (nucleo/tags-anunciante.ts). Não entram na busca enquanto não houver cadastro do anunciante.",
+  "tags": [
+    { "id": "silencioso", "t": "silencioso", "v": ["silenciosa", "silêncio", "sem barulho", "tranquilo", "tranquila", "sossegado", "sossegada"] },
+    { "id": "vizinhanca", "t": "vizinhança boa", "v": ["boa vizinhança", "ótima vizinhança", "bons vizinhos", "vizinhos tranquilos", "vizinhança tranquila"] }
+  ]
+}
