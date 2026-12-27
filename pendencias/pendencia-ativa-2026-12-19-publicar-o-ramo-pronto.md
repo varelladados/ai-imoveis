@@ -4,7 +4,7 @@
 
 ## O que trava
 
-O envio da `master` atualiza o site e deixa o código no repositório público, e isso só sai com o ok do dono. O ramo existe só no computador (`C:\Central\ai-imoveis`), junta seis partes e passou em todos os testes em 2026-12-19 (322 de unidade e 29 de tela, com o site montado):
+O envio da `master` atualiza o site e deixa o código no repositório público, e isso só sai com o ok do dono. O ramo existe só no computador (`C:\Central\projetos\ativos\018-ai-imoveis`), junta seis partes e passou em todos os testes em 2026-12-19 (322 de unidade e 29 de tela, com o site montado):
 
 1. **Buscas salvas:** muda o site (`/buscas` e o botão nos resultados).
 2. **Oficina do dicionário:** no site responde 404; só abre no computador.
