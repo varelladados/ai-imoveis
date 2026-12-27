@@ -13,24 +13,24 @@ O que andava sem conta, chave, gasto ou serviço externo foi feito. Cada item ab
 - [ ] Criar o projeto no Supabase (a conta e as chaves são do dono).
 - [ ] Seguir só com o que fica no aparelho (recomendação da IA enquanto não houver imóvel real: sem isso, há pouco motivo para alguém criar conta).
 
-**2. IA com chave real.** Os pacotes já estão instalados no ramo local, com a IA desligada. Trava: testar a extração e a redação com IA. É paga por uso.
+**2. IA com chave real.** Os pacotes já estão instalados, com a IA desligada. Trava: testar a extração e a redação com IA. É paga por uso.
 
 - [ ] Ligar, com a chave posta pelo dono na Vercel e um teto de gasto.
 - [ ] Seguir nas regras, sem IA (recomendação da IA por ora: as regras dão conta das conversas testadas).
 
 **3. Voz no chat.** O ditado do navegador costuma mandar o áudio para a empresa do navegador.
 
-**Já está feito no ramo local, com o aviso; a escolha agora é publicar ou não, na pendência `pendencia-ativa-2026-12-19-publicar-o-ramo-pronto.md`.**
+**Resolvido: publicado em 2026-12-27, com o aviso e o ok do dono.**
 
-- [ ] Fazer, com aviso antes do primeiro uso (recomendação da IA).
+- [x] Fazer, com aviso antes do primeiro uso (recomendação da IA).
 - [ ] Não fazer: o teclado do celular já tem ditado.
 
 **4. Mapa.** Precisa de um serviço externo que forneça o desenho do mapa, e ele vê o IP de quem usa.
 
-**Já está feito no ramo local, sem endereço: só o centro do bairro e a contagem, carregado quando a pessoa toca. A escolha agora é publicar ou não, na mesma pendência da publicação.**
+**Resolvido: publicado em 2026-12-27, com o ok do dono. Sem endereço: só o centro do bairro e a contagem, carregado quando a pessoa toca.**
 
 - [ ] Fazer depois que houver imóvel real (era a recomendação da IA, porque endereço fictício no mapa engana; com o centro do bairro, isso deixou de valer).
-- [ ] Fazer já, com os imóveis fictícios.
+- [x] Fazer já, com os imóveis fictícios.
 
 **5. Métricas de uso (funil).**
 

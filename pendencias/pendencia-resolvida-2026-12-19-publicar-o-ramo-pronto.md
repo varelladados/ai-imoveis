@@ -19,11 +19,15 @@ Com o "sim": no `backlog.md`, trocar "ainda não publicada" por publicada nos it
 
 ## Decisão
 
-- [ ] Publicar tudo (recomendação da IA).
+- [x] Publicar tudo (recomendação da IA).
 - [ ] Publicar tudo, menos o mapa.
 - [ ] Publicar tudo, menos o ditado.
 - [ ] Publicar tudo, menos o mapa e o ditado.
 - [ ] Publicar só as buscas salvas (ramo `salvar-busca`).
 - [ ] Deixar para depois (conta uma vez a mais).
 
-**Resposta do dono:**
+**Resposta do dono:** "Pode publicar o AI Imóveis", em 2026-12-27. Publicado tudo.
+
+## Resolvida em 2026-12-27
+
+Publicado tudo, inclusive o mapa e o ditado: a `master` avançou até o ramo e foi enviada. Antes do envio, 322 testes de unidade e 29 de tela passaram. Falta o dono abrir o mapa e ditar uma frase num celular.
