@@ -9,7 +9,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output, type LanguageModel } from "ai";
 import { z } from "zod";
 import { opSchema, type Op } from "../tipos";
-import { ENTRADAS } from "../dicionario";
+import { bairroDaQuadra, ENTRADAS } from "../dicionario";
 import { normalizar } from "../texto";
 import { ehVibe } from "../vibes";
 import { montarPrompt, versaoAtual } from "../prompts";
@@ -29,7 +29,7 @@ const saida = z.object({
 });
 
 const CAMINHOS_SET = new Set(["intencao", "orcamento.max", "orcamento.min", "orcamento.base", "orcamento.sem_teto", "porte.quartos_min", "porte.suites_min", "porte.vagas_min", "porte.area_min", "porte.area_max", "localizacao.qualquer"]);
-const CAMINHOS_ADD = new Set(["tipo", "localizacao.bairros", "localizacao.regioes", "localizacao.quadras"]);
+const CAMINHOS_ADD = new Set(["tipo", "localizacao.bairros", "localizacao.regioes", "localizacao.quadras", "localizacao.fora"]);
 const ATRIBUTOS = new Map<string, Set<string>>();
 for (const e of ENTRADAS) if (e.k === "attr") { if (!ATRIBUTOS.has(e.chave!)) ATRIBUTOS.set(e.chave!, new Set()); ATRIBUTOS.get(e.chave!)!.add(String(e.val)); }
 const LUGARES = new Set(ENTRADAS.filter((e) => e.k === "bairro" || e.k === "regiao").map((e) => e.val as string));
@@ -42,6 +42,7 @@ function limpar(bruto: z.infer<typeof saida>["ops"]): Op[] {
     if (o.op === "set" && o.caminho && CAMINHOS_SET.has(o.caminho) && o.valor != null) ops.push({ op: "set", caminho: o.caminho, valor: o.valor });
     else if (o.op === "add" && o.caminho && CAMINHOS_ADD.has(o.caminho) && typeof o.valor === "string") {
       if ((o.caminho === "localizacao.bairros" || o.caminho === "localizacao.regioes") && !LUGARES.has(o.valor)) continue;
+      if (o.caminho === "localizacao.fora" && !LUGARES.has(o.valor) && !bairroDaQuadra(o.valor)) continue;
       ops.push({ op: "add", caminho: o.caminho, valor: o.valor });
     } else if (o.op === "attr" && o.chave && ATRIBUTOS.has(o.chave) && o.valor != null) ops.push({ op: "attr", chave: o.chave, valor: o.valor, peso: o.peso ?? (ehVibe(o.chave) ? "desejavel" : "obrigatorio") });
     else if (o.op === "rmattr" && o.chave && ATRIBUTOS.has(o.chave)) ops.push({ op: "rmattr", chave: o.chave });

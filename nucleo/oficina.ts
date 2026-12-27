@@ -50,7 +50,7 @@ export function tirarSinonimo(r: Rascunho, e: Entrada, velho: string): Rascunho 
 }
 
 const CAMPO: Record<string, string> = {
-  intencao: "intenção", tipo: "tipo", "localizacao.bairros": "bairro", "localizacao.regioes": "região", "localizacao.quadras": "quadra",
+  intencao: "intenção", tipo: "tipo", "localizacao.bairros": "bairro", "localizacao.regioes": "região", "localizacao.quadras": "quadra", "localizacao.fora": "onde não quer",
   "localizacao.qualquer": "qualquer região", "orcamento.max": "preço máximo", "orcamento.min": "preço mínimo", "orcamento.sem_teto": "sem teto de preço",
   "porte.quartos_min": "quartos, no mínimo", "porte.suites_min": "suítes, no mínimo", "porte.vagas_min": "vagas, no mínimo", "porte.area_min": "área mínima", "porte.area_max": "área máxima",
 };

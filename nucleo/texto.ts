@@ -5,6 +5,9 @@ export const normalizar = (s: string) =>
 
 export const brl = (n: number) => "R$ " + Math.round(n).toLocaleString("pt-BR");
 
+// "menos Guará e Taguatinga"; vazio quando a pessoa não recusou lugar
+export const menosOnde = (fora: string[] = []) => (fora.length ? `menos ${[fora.slice(0, -1).join(", "), fora[fora.length - 1]].filter(Boolean).join(" e ")}` : "");
+
 export const plural = (n: number, um: string, muitos: string) => `${n} ${n === 1 ? um : muitos}`;
 
 // Rótulos dos atributos: o que aparece em etiqueta, filtro e resumo.

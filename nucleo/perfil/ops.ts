@@ -16,6 +16,8 @@ function pai(obj: any, caminho: string): [any, string] {
 
 export function aplicarOps(perfil: PerfilDeBusca, ops: Op[], origem: Origem = "usuario"): PerfilDeBusca {
   const p: PerfilDeBusca = structuredClone(perfil);
+  p.localizacao.fora ??= [];
+  const semEste = (c: "regioes" | "bairros" | "quadras" | "fora", v: unknown) => { p.localizacao[c] = p.localizacao[c].filter((x) => x !== v); };
   for (const op of ops) {
     try {
       if (op.op === "set") {
@@ -34,7 +36,9 @@ export function aplicarOps(perfil: PerfilDeBusca, ops: Op[], origem: Origem = "u
         if (!tem(o, k) || !Array.isArray(o[k])) continue;
         if (op.caminho === "localizacao.referencias") o[k] = o[k].filter((r: any) => r.texto !== op.valor.texto);
         if (!o[k].some((x: any) => JSON.stringify(x) === JSON.stringify(op.valor))) o[k].push(op.valor);
-        if (op.caminho.startsWith("localizacao.")) p.localizacao.qualquer = false;
+        // vale o que foi dito por último: recusar tira da lista do que quer, e querer tira da recusa
+        if (op.caminho === "localizacao.fora") for (const c of ["regioes", "bairros", "quadras"] as const) semEste(c, op.valor);
+        else if (op.caminho.startsWith("localizacao.")) { p.localizacao.qualquer = false; semEste("fora", op.valor); }
         p.origem_dos_campos[op.caminho] = origem;
       } else if (op.op === "limpar") {
         const [o, k] = pai(p, op.caminho);

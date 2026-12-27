@@ -1,6 +1,6 @@
 // Histórico de conversas: as buscas que a pessoa deixou para trás e pode retomar.
 // Só regra, sem tela nem armazenamento; quem grava no aparelho é app/lib/guardado.ts.
-import { NOME_TIPO, brl } from "./texto";
+import { NOME_TIPO, brl, menosOnde } from "./texto";
 import { perfilSchema, type Bloco, type EstadoConversa, type PerfilDeBusca } from "./tipos";
 
 export interface Fala { de: "eu" | "app"; texto?: string; bloco?: Bloco }
@@ -46,7 +46,7 @@ export function detalheDaBusca(p: PerfilDeBusca): string {
   const l = p.localizacao, o = p.orcamento, q = p.porte.quartos_min;
   const onde = [...l.regioes, ...l.bairros, ...l.quadras, ...l.referencias.map((r) => `perto do ${r.texto}`)];
   return [
-    onde.length ? onde.join(", ") : l.qualquer ? "qualquer região" : "",
+    [onde.length ? onde.join(", ") : l.qualquer ? "qualquer região" : "", menosOnde(l.fora)].filter(Boolean).join(", "),
     o.max != null ? `até ${brl(o.max)}` : o.sem_teto ? "sem teto" : "",
     q ? `${q} quarto${q > 1 ? "s" : ""} ou mais` : "",
   ].filter(Boolean).join(" · ");

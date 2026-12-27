@@ -3,6 +3,7 @@
 import type { Escolha, Memoria, Op, Peso, PerfilDeBusca } from "../tipos";
 import { FORMAS, type Entrada, type Forma } from "../dicionario";
 import { normalizar } from "../texto";
+import { lugaresRecusados, type Mencao } from "./recusa";
 
 export interface Contexto { perfil: PerfilDeBusca; memorias: Memoria[]; aguardando: string[] }
 export interface Interpretacao {
@@ -35,6 +36,12 @@ function valor(n: string, unidade: string | undefined, intencao: string | null):
   }
   return Math.round(v);
 }
+
+// onde a frase cita quadra, bairro ou região
+const QUADRA_SIGLA = /\b(sqnw|sqsw|sqn|sqs|clnw|cln|cls|ccsw|qrsw|qmsw|shcgn|shces)\s*(\d{1,3})\b/;
+const QUADRA_NUMERO = /\b(?:na |da |quadra )?(\d{3})\s*(norte|sul)\b/;
+const quadraSigla = (m: RegExpExecArray | RegExpMatchArray) => `${m[1].toUpperCase()} ${m[2]}`;
+const quadraNumero = (m: RegExpExecArray | RegExpMatchArray) => `${m[2] === "norte" ? "SQN" : "SQS"} ${m[1]}`;
 
 class Texto {
   usado: boolean[];
@@ -74,7 +81,7 @@ const QUALQUER_LUGAR = new RegExp([
   String.raw`\bonde for\b`,
 ].map((x) => x + TODO_O_DF + String.raw`(?! (?:de|do|da|dos|das|no|na|em|perto|proximo|ao lado)\b)`).join("|"));
 
-const CUE_EXCLUIR = /(?:\bsem|\bnao quero|\bnada de|\bnao pode ter|\bexceto|\bmenos|\bnao gosto de|\bprefiro sem|\bodeio)\s+(?:\w+\s+){0,2}$/;
+const CUE_EXCLUIR = /(?:\bsem|\bnao quero|\bnada de|\bnao pode ter|\bexceto|\bmenos|\bnao gosto de|\bprefiro sem|\bodeio|\bnem)\s+(?:\w+\s+){0,2}$/;
 const CUE_REMOVER = /(?:\btanto faz|\bnao precisa(?: de| ter)?|\bnao faco questao(?: de)?|\btira|\bremove|\besquece|\bdeixa pra la)\s+(?:\w+\s+){0,2}$/;
 const CUE_DESEJAVEL_ANTES = /(?:\bse possivel|\bde preferencia|\bpreferencia por|\bprefiro|\bseria bom|\bse tiver|\bse der|\bquem sabe|\btalvez|\bidealmente|\bgostaria(?: de)?|\bqueria|\bum plus)\s+(?:\w+\s+){0,3}$/;
 const CUE_DESEJAVEL_DEPOIS = /^\s*(?:\w+\s+){0,1}(?:seria bom|se possivel|de preferencia|se tiver|se der|seria otimo|seria legal|e um plus)/;
@@ -93,6 +100,23 @@ function pesoPeloContexto(t: string, i: number, n: number, padrao: Peso | undefi
   return padrao ?? "obrigatorio";
 }
 
+// Os lugares citados, sem sobrepor: a quadra ganha do bairro ("sqn 210" não é só "sqn"), e a forma longa da curta.
+interface MencaoLida extends Mencao { forma?: Forma }
+function mencoesDeLugar(t: string, formas: Forma[]): MencaoLida[] {
+  const m: MencaoLida[] = [];
+  const cabe = (i: number, n: number) => m.every((x) => i + n <= x.i || i >= x.i + x.n);
+  for (const [re, nome] of [[QUADRA_SIGLA, quadraSigla], [QUADRA_NUMERO, quadraNumero]] as const)
+    for (const x of t.matchAll(new RegExp(re.source, "g"))) if (cabe(x.index, x[0].length)) m.push({ i: x.index, n: x[0].length, nome: nome(x) });
+  for (const f of formas) {
+    if (f.entrada.k !== "bairro" && f.entrada.k !== "regiao") continue;
+    for (let i = t.indexOf(f.forma); i >= 0; i = t.indexOf(f.forma, i + 1)) {
+      const n = f.forma.length;
+      if (!/[a-z0-9]/.test(t[i - 1] ?? " ") && !/[a-z0-9]/.test(t[i + n] ?? " ") && cabe(i, n)) m.push({ i, n, nome: f.entrada.val as string, forma: f });
+    }
+  }
+  return m;
+}
+
 export function interpretarPorRegras(textoOriginal: string, ctx: Contexto, formas: Forma[] = FORMAS): Interpretacao {
   const lidas: Forma[] = [];
   const ops: Op[] = [], opsMemoria: Op[] = [], ambiguos: Entrada[] = [], usouMemoria: string[] = [];
@@ -109,13 +133,19 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto, forma
     return { ops, opsMemoria, ambiguos, usouMemoria, entendeu: ops.length > 0 };
   }
 
+  // 0b. lugar recusado: sai antes de tudo, senão entraria como lugar desejado. O trecho vira vírgula
+  // para o "não quero" e o "menos" daqui não mudarem o peso do que vem depois.
+  const recusas = lugaresRecusados(t, mencoesDeLugar(t, formas));
+  for (const r of recusas) {
+    const n = r.i + r.n - r.de;
+    if (r.forma) lidas.push(r.forma);
+    tx.marca(r.de, n);
+    t = t.slice(0, r.de) + ",".repeat(n) + t.slice(r.de + n);
+  }
+
   // 1. quadras: "SQN 312", "312 norte", "QRSW 7"
-  tx.cada(/\b(sqnw|sqsw|sqn|sqs|clnw|cln|cls|ccsw|qrsw|qmsw|shcgn|shces)\s*(\d{1,3})\b/, (m) => {
-    ops.push({ op: "add", caminho: "localizacao.quadras", valor: `${m[1].toUpperCase()} ${m[2]}` });
-  });
-  tx.cada(/\b(?:na |da |quadra )?(\d{3})\s*(norte|sul)\b/, (m) => {
-    ops.push({ op: "add", caminho: "localizacao.quadras", valor: `${m[2] === "norte" ? "SQN" : "SQS"} ${m[1]}` });
-  });
+  tx.cada(QUADRA_SIGLA, (m) => { ops.push({ op: "add", caminho: "localizacao.quadras", valor: quadraSigla(m) }); });
+  tx.cada(QUADRA_NUMERO, (m) => { ops.push({ op: "add", caminho: "localizacao.quadras", valor: quadraNumero(m) }); });
 
   // 2. porte: quartos, suítes, vagas, área (antes do dinheiro, para não confundir números)
   tx.cada(/\b(\d+|um|dois|tres|quatro|cinco)\s*(?:ou mais\s*)?(?:quartos?|qts?|q|dormitorios?|dorms?)\b/, (m) => { ops.push({ op: "set", caminho: "porte.quartos_min", valor: num(m[1]) }); });
@@ -179,6 +209,8 @@ export function interpretarPorRegras(textoOriginal: string, ctx: Contexto, forma
       }
     }
   }
+
+  for (const nome of new Set(recusas.map((r) => r.nome))) ops.push({ op: "add", caminho: "localizacao.fora", valor: nome });
 
   // 5. número solto respondendo a uma pergunta ("4000", "2")
   const solto = /^(?:r\$\s*)?(\d+(?:[.,]\d+)*)\s*(milhoes|milhao|mil|mi|k)?$/.exec(t);

@@ -26,6 +26,8 @@ export const montarFormas = (entradas: Entrada[]): Forma[] => entradas
   .sort((a, b) => b.forma.length - a.forma.length);
 export const FORMAS: Forma[] = montarFormas(ENTRADAS);
 
+export const REGIOES = new Set(ENTRADAS.filter((e) => e.k === "regiao").map((e) => e.val as string));
+
 export const totalDeFormas = () => FORMAS.length;
 
 export function entradaPorTermo(termo: string): Entrada | undefined {

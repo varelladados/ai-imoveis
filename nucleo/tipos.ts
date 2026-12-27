@@ -49,6 +49,7 @@ export const perfilSchema = z.object({
     bairros: z.array(z.string()),
     quadras: z.array(z.string()),
     referencias: z.array(z.object({ texto: z.string(), raio_m: z.number().positive() })),
+    fora: z.array(z.string()).default([]), // onde a pessoa não quer; ficha guardada antes de 2026-12-27 não tem
   }),
   orcamento: z.object({
     min: z.number().nonnegative().nullable(),
@@ -83,7 +84,7 @@ export function perfilVazio(): PerfilDeBusca {
     versao: 1,
     intencao: null,
     tipo: [],
-    localizacao: { qualquer: false, regioes: [], bairros: [], quadras: [], referencias: [] },
+    localizacao: { qualquer: false, regioes: [], bairros: [], quadras: [], referencias: [], fora: [] },
     orcamento: { min: null, max: null, sem_teto: false, base: null, financiamento: null, fgts: null },
     porte: { quartos_min: null, suites_min: null, vagas_min: null, area_min: null, area_max: null },
     atributos: [],

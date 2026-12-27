@@ -10,7 +10,7 @@ import bruto from "../../config/templates/templates.json";
 import { aplicarOps } from "../perfil/ops";
 import { melhorPergunta, ordenar, precoComparado, resumir } from "../aderencia";
 import { bairroDaQuadra, entradaPorTermo } from "../dicionario";
-import { brl, NOME_TIPO, plural, ROTULOS, rotuloAtributo } from "../texto";
+import { brl, menosOnde, NOME_TIPO, plural, ROTULOS, rotuloAtributo } from "../texto";
 import type { PropertySource } from "../fontes";
 import type { Interpretador } from "../interpretador/regras";
 
@@ -50,7 +50,7 @@ function linhasDoResumo(p: PerfilDeBusca) {
   linhas.push({ rotulo: "O que", valor: `${p.tipo.map((x) => NOME_TIPO[x]).join(" ou ")} para ${p.intencao === "alugar" ? "alugar" : "comprar"}` });
   const onde = [...l.regioes, ...l.bairros, ...l.quadras];
   const refs = l.referencias.map((r) => `até ${r.raio_m >= 1000 ? (r.raio_m / 1000).toLocaleString("pt-BR") + " km" : r.raio_m + " m"} do ${r.texto}`);
-  linhas.push({ rotulo: "Onde", valor: [onde.length ? onde.join(", ") : "qualquer região", ...refs].join(", ") });
+  linhas.push({ rotulo: "Onde", valor: [onde.length ? onde.join(", ") : "qualquer região", menosOnde(l.fora), ...refs].filter(Boolean).join(", ") });
   let quanto = o.max != null ? `até ${brl(o.max)}` : "sem teto";
   if (o.min != null) quanto = `de ${brl(o.min)} ${quanto}`;
   if (p.intencao === "alugar" && o.max != null) quanto += o.base === "pacote" ? " por mês, com condomínio e IPTU" : " de aluguel por mês";
@@ -85,6 +85,7 @@ function fraseDaOp(op: Op): string | null {
   }
   if (op.op === "add") {
     if (op.caminho === "tipo") return NOME_TIPO[op.valor];
+    if (op.caminho === "localizacao.fora") return `sem ${op.valor}`;
     if (op.caminho.startsWith("localizacao.") && typeof op.valor === "string") return op.valor;
     if (op.caminho === "localizacao.referencias") return `até ${op.valor.raio_m} m do ${op.valor.texto}`;
   }
@@ -120,6 +121,7 @@ async function relaxamentos(p: PerfilDeBusca, fonte: PropertySource): Promise<Ch
     });
   }
   if (l.referencias.length) cand.push({ rotulo: `tirar o limite de distância do ${l.referencias[0].texto}`, ops: [{ op: "limpar", caminho: "localizacao.referencias" }] });
+  for (const x of l.fora) cand.push({ rotulo: `aceitar ${x} também`, ops: [{ op: "limpar", caminho: "localizacao.fora" }, ...l.fora.filter((y) => y !== x).map((y) => ({ op: "add" as const, caminho: "localizacao.fora", valor: y }))] });
   if (l.bairros.length + l.regioes.length + l.quadras.length) cand.push({
     rotulo: "procurar em qualquer região",
     ops: [{ op: "limpar", caminho: "localizacao.quadras" }, { op: "limpar", caminho: "localizacao.bairros" }, { op: "limpar", caminho: "localizacao.regioes" }, { op: "set", caminho: "localizacao.qualquer", valor: true }],

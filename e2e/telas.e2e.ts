@@ -68,6 +68,31 @@ describe("busca por vibe", () => {
   });
 });
 
+describe("lugar recusado", () => {
+  it("a conversa anota 'sem Taguatinga', os resultados não o trazem, e tirar a etiqueta o devolve", async () => {
+    const { p, erros } = await pagina();
+    await p.goto("/");
+    await expect.poll(() => p.locator(".fala.app").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+    await p.getByLabel("Sua mensagem").fill("comprar apartamento em qualquer lugar menos Taguatinga, sem teto, 1 quarto");
+    await p.getByLabel("Enviar").click();
+    await p.locator(".fala.app", { hasText: "sem Taguatinga" }).waitFor({ timeout: 30_000 });
+    const perfil = () => p.evaluate(async () => {
+      const perfil = JSON.parse(localStorage.getItem("ai.perfil")!);
+      const r = await (await fetch("/api/buscar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ perfil }) })).json();
+      return { fora: perfil.localizacao.fora as string[], total: r.contagem as number, tagua: r.itens.filter((i: { linha: string }) => i.linha.startsWith("Taguatinga")).length as number };
+    });
+    const antes = await perfil();
+    expect(antes).toMatchObject({ fora: ["Taguatinga"], tagua: 0 });
+    expect(antes.total).toBeGreaterThan(0);
+    await p.goto("/resultados");
+    await p.getByRole("button", { name: "Tirar sem Taguatinga" }).click();
+    await expect.poll(async () => (await perfil()).fora).toEqual([]);
+    expect((await perfil()).tagua).toBeGreaterThan(0);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 // Os blocos do mapa nunca saem de verdade nos testes: uma imagem cinza responde no lugar do serviço.
 const BLOCO = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM8c+bMfwAGgAL+lBqZ5QAAAABJRU5ErkJggg==", "base64");
 async function blocosDeMentira(p: Page): Promise<string[]> {

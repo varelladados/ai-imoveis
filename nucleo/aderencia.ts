@@ -1,6 +1,7 @@
 // Filtro, pontuação, etiquetas e filtros dinâmicos. Tudo determinístico, sem IA.
 import type { Imovel, PerfilDeBusca, ImovelResumo, ValorAtributo } from "./tipos";
 import { atendeVibe, ehVibe, motivosDaVibe } from "./vibes";
+import { REGIOES } from "./dicionario";
 import { brl, normalizar, rotuloAtributo, ROTULOS, NOME_TIPO } from "./texto";
 
 // Soma só o que o anúncio informa; foraDoCusto diz o que ficou de fora.
@@ -23,12 +24,12 @@ export function atende(i: Imovel, chave: string, valor: ValorAtributo): boolean 
 }
 
 function naLocalizacao(i: Imovel, p: PerfilDeBusca) {
-  const l = p.localizacao;
+  const l = p.localizacao, q = normalizar(i.endereco);
+  const naQuadra = (x: string) => q.startsWith(normalizar(x) + " ") || q === normalizar(x);
+  // "Guará" é bairro e região: recusar o bairro não tira o Park Sul, que fica na mesma região
+  if ((l.fora ?? []).some((x) => x === i.bairro || (REGIOES.has(x) && x === i.regiao) || naQuadra(x))) return false;
   if (l.regioes.length + l.bairros.length + l.quadras.length > 0) {
-    const q = normalizar(i.endereco);
-    const ok = l.regioes.includes(i.regiao) || l.bairros.includes(i.bairro) ||
-      l.quadras.some((x) => q.startsWith(normalizar(x) + " ") || q === normalizar(x));
-    if (!ok) return false;
+    if (!l.regioes.includes(i.regiao) && !l.bairros.includes(i.bairro) && !l.quadras.some(naQuadra)) return false;
   }
   for (const r of l.referencias) {
     const d = i.atributos.metro_m;

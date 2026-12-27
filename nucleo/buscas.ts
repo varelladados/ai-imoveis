@@ -22,7 +22,9 @@ export interface Novidades {
 export const MAX_BUSCAS = 10;
 
 // O que define a busca; de onde veio cada campo e o que ficou por esclarecer não a tornam outra.
-const listas = (p: PerfilDeBusca) => ({ ...p.localizacao, regioes: [...p.localizacao.regioes].sort(), bairros: [...p.localizacao.bairros].sort(), quadras: [...p.localizacao.quadras].sort() });
+// "fora" sai do espalhamento para a ficha antiga, que não tem o campo, dar a mesma chave da nova.
+const listas = ({ localizacao: { fora = [], ...l } }: PerfilDeBusca) =>
+  ({ ...l, regioes: [...l.regioes].sort(), bairros: [...l.bairros].sort(), quadras: [...l.quadras].sort(), fora: [...fora].sort() });
 const chave = (p: PerfilDeBusca) => JSON.stringify([
   p.intencao, [...p.tipo].sort(), listas(p), p.orcamento, p.porte,
   p.atributos.map((a) => [a.chave, a.valor, a.peso]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))),

@@ -16,13 +16,14 @@ interface Ativo { rotulo: string; ops: Op[] }
 // Os chips do topo saem da ficha de busca; tirar um chip muda a ficha.
 function ativosDe(p: PerfilDeBusca): Ativo[] {
   const a: Ativo[] = [];
-  const limpaLocal = (campo: "regioes" | "bairros" | "quadras", v: string): Op[] => {
-    const resto = p.localizacao[campo].filter((x) => x !== v);
+  const limpaLocal = (campo: "regioes" | "bairros" | "quadras" | "fora", v: string): Op[] => {
+    const resto = (p.localizacao[campo] ?? []).filter((x) => x !== v);
     return [{ op: "limpar", caminho: `localizacao.${campo}` }, ...resto.map((x) => ({ op: "add" as const, caminho: `localizacao.${campo}`, valor: x }))];
   };
   for (const v of p.localizacao.regioes) a.push({ rotulo: v, ops: limpaLocal("regioes", v) });
   for (const v of p.localizacao.bairros) a.push({ rotulo: v, ops: limpaLocal("bairros", v) });
   for (const v of p.localizacao.quadras) a.push({ rotulo: v, ops: limpaLocal("quadras", v) });
+  for (const v of p.localizacao.fora ?? []) a.push({ rotulo: `sem ${v}`, ops: limpaLocal("fora", v) }); // ficha antiga não tem o campo
   for (const r of p.localizacao.referencias) a.push({ rotulo: `${r.texto} até ${r.raio_m} m`, ops: [{ op: "limpar", caminho: "localizacao.referencias" }] });
   if (p.orcamento.max != null) a.push({ rotulo: `até ${brl(p.orcamento.max)}${p.orcamento.base === "pacote" ? " no total" : ""}`, ops: [{ op: "limpar", caminho: "orcamento.max" }, { op: "set", caminho: "orcamento.sem_teto", valor: true }] });
   if (p.orcamento.min != null) a.push({ rotulo: `a partir de ${brl(p.orcamento.min)}`, ops: [{ op: "limpar", caminho: "orcamento.min" }] });
