@@ -70,6 +70,7 @@ O detalhe de cada MVP está em [prototipo/plano-3-mvps.md](prototipo/plano-3-mvp
 - [ ] Entregável 4: profissionais (gestão de imóveis, leads, CRECI, página de imobiliária, agenda de visitas)
 - [ ] Entregável 5: anunciante (anunciar por conversa, cruzamento com buscas salvas)
 - [ ] Backlog longo: ver [prototipo/benchmark-e-backlog.md](prototipo/benchmark-e-backlog.md)
+- [x] Aviso de anúncio que saiu do ar, nos favoritos (do backlog longo). Feito em 2026-12-29, **sem publicar**: a tela só contava quantos sumiram e, se fossem todos, dizia "Nada guardado ainda"; a anotação ficava presa no aparelho. Agora cada um aparece com o nome e a anotação até a pessoa tirar, e tirar um com anotação pergunta antes. O título passa a ser guardado junto com o favorito; favorito antigo ganha o dele ao abrir a tela, se o anúncio ainda existir. Com o seed, que não muda, nada sai do ar. Regra em `nucleo/favoritos.ts`, testes em `testes/favoritos.test.ts` e 1 de ponta a ponta
 
 ## Revisão de 2026-11-24
 

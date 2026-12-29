@@ -10,7 +10,7 @@ export function Lista({ itens }: { itens: ImovelResumo[] }) {
   const guardarTodos = () => {
     const agora = new Date().toISOString();
     const n = { ...guardado.favoritos() };
-    for (const i of faltam) n[i.id] = { nota: "", em: agora };
+    for (const i of faltam) n[i.id] = { nota: "", em: agora, titulo: i.titulo };
     guardado.salvarFavoritos(n);
     location.href = "/favoritos";
   };

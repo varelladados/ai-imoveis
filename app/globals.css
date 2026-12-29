@@ -181,7 +181,7 @@ details.filtros > summary::-webkit-details-marker { display: none; }
 .topo .acao:disabled { opacity: .45; cursor: default; }
 .buscas { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
 .buscas li { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 12px 14px; overflow-wrap: anywhere; }
-.buscas h2 { font-size: 1.02rem; margin: 0 0 2px; }
+.buscas h2, .buscas li > h3 { font-size: 1.02rem; margin: 0 0 2px; }
 .buscas p { margin: 0; font-size: .95rem; }
 .buscas p.sub { margin-top: 2px; font-size: .86rem; }
 .buscas-acoes { display: flex; gap: 8px; margin-top: 10px; }

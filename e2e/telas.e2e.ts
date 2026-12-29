@@ -400,6 +400,47 @@ describe("resultados e favoritos", () => {
   });
 });
 
+describe("favorito que saiu do ar", () => {
+  it("fica na lista com o nome e a anotação até a pessoa tirar", async () => {
+    const { p, erros } = await pagina();
+    const nota = "vaga coberta, falar com a síndica\nligar de manhã";
+    await p.addInitScript((nota) => {
+      if (!localStorage.getItem("ai.favoritos")) localStorage.setItem("ai.favoritos", JSON.stringify({
+        F0002: { nota: "", em: "2026-12-17T00:00:00Z" },
+        X9001: { nota, em: "2026-12-17T00:00:00Z", titulo: "Apartamento · SQN 999" },
+        X9002: { nota: "", em: "2026-12-17T00:00:00Z" }, // guardado antes de o título ir junto
+      }));
+    }, nota);
+    await p.goto("/favoritos");
+    const sairam = p.getByRole("region", { name: "2 anúncios saíram do ar" });
+    await sairam.waitFor({ timeout: 30_000 });
+    expect(await p.locator("h1").innerText()).toBe("1 imóvel guardado");
+    expect(await sairam.locator("h3").allInnerTexts()).toEqual(["Apartamento · SQN 999", "Anúncio X9002"]);
+    expect(await sairam.locator("li").first().locator("p").innerText()).toBe(nota);
+    const guardados = () => p.evaluate(() => JSON.parse(localStorage.getItem("ai.favoritos")!));
+    expect((await guardados()).F0002.titulo).toBe(await p.locator(".cartao h3").innerText()); // o título fica para depois
+    expect(await larguraExcedente(p)).toBeLessThanOrEqual(0);
+    await p.screenshot({ path: `${CAPTURAS}/favoritos-sairam.png`, fullPage: true });
+
+    await sairam.getByRole("button", { name: "Tirar dos favoritos: Anúncio X9002" }).click(); // sem anotação: sai direto
+    const um = p.getByRole("region", { name: "1 anúncio saiu do ar" });
+    p.once("dialog", (d) => d.dismiss());
+    await um.getByRole("button").click(); // com anotação, pergunta; "Cancelar" deixa como estava
+    expect((await guardados()).X9001.nota).toBe(nota);
+    p.once("dialog", (d) => { expect(d.message()).toContain("A anotação vai junto"); d.accept(); });
+    await um.getByRole("button").click();
+    await um.waitFor({ state: "detached" });
+    expect(Object.keys(await guardados())).toEqual(["F0002"]);
+
+    await p.evaluate(() => localStorage.setItem("ai.favoritos", JSON.stringify({ X9001: { nota: "", em: "2026-12-17T00:00:00Z" } })));
+    await p.reload(); // só o que saiu: não pode dizer que nada foi guardado
+    await um.waitFor({ timeout: 30_000 });
+    expect(await p.getByText("Nada guardado ainda").count()).toBe(0);
+    expect(erros).toEqual([]);
+    await p.context().close();
+  });
+});
+
 describe("página do imóvel fictício (ajuste do contato)", () => {
   it("não tem botão nem link de WhatsApp e diz que o imóvel é fictício", async () => {
     const { p, erros } = await pagina();

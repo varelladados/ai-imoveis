@@ -64,7 +64,7 @@ export default async function PaginaDoImovel({ params }: { params: Promise<{ id:
           </section>
         )}
         <p className="sub">Anunciante: {i.anunciante}. O que não aparece acima o anúncio não informa.</p>
-        <Guardar id={i.id} />
+        <Guardar id={i.id} titulo={titulo} />
         <Compartilhar caminho={caminhoDoImovel(i.id)} titulo={` · AÍ! Imóveis`} rotulo="Compartilhar este imóvel" />
         <CopiarFicha texto={fichaParaIA(i)} />
         {!aluguel && <Link className="botao claro" href={`/financiamento?id=${i.id}`}>Simular financiamento</Link>}

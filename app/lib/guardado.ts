@@ -3,11 +3,11 @@
 // No MVP 2 isto vai para o banco, por usuário.
 import { guardarConversa, lerHistorico, MAX_FALAS, tituloDaBusca, type ConversaGuardada, type Fala } from "@/nucleo/historico";
 import { detalheDaSalva, lerBuscas, marcarVista, salvarBusca, type BuscaSalva } from "@/nucleo/buscas";
+import type { Favoritos } from "@/nucleo/favoritos";
 import { lerMemorias } from "@/nucleo/memorias";
 import { estadoInicial, type EstadoConversa, type ImovelResumo, type Memoria, type PerfilDeBusca } from "@/nucleo/tipos";
 
 export type { Fala };
-export interface Favorito { nota: string; em: string }
 
 const ler = <T,>(chave: string, padrao: T): T => {
   try { const v = localStorage.getItem(chave); return v ? (JSON.parse(v) as T) : padrao; } catch { return padrao; }
@@ -21,13 +21,13 @@ export const guardado = {
   estado: () => ler<EstadoConversa | null>("ai.estado", null),
   falas: () => ler<Fala[]>("ai.falas", []),
   memorias: (): Memoria[] => lerMemorias(ler<unknown>("ai.memorias", [])),
-  favoritos: () => ler<Record<string, Favorito>>("ai.favoritos", {}),
+  favoritos: () => ler<Favoritos>("ai.favoritos", {}),
   mudouNosFiltros: () => ler<boolean>("ai.sync", false),
   salvarConversa(perfil: PerfilDeBusca, estado: EstadoConversa, falas: Fala[]) { gravar("ai.perfil", perfil); gravar("ai.estado", estado); gravar("ai.falas", falas.slice(-MAX_FALAS)); },
   salvarPerfil(perfil: PerfilDeBusca, mudouNosFiltros: boolean) { gravar("ai.perfil", perfil); gravar("ai.sync", mudouNosFiltros); },
   limparSync() { gravar("ai.sync", false); },
   salvarMemorias(m: Memoria[]) { gravar("ai.memorias", m); },
-  salvarFavoritos(f: Record<string, Favorito>) { gravar("ai.favoritos", f); },
+  salvarFavoritos(f: Favoritos) { gravar("ai.favoritos", f); },
   historico: (): ConversaGuardada[] => lerHistorico(ler<unknown>("ai.historico", [])),
   // guarda a conversa de agora entre as anteriores; quem chama troca ou apaga a de agora em seguida
   arquivarConversa(anteriores: ConversaGuardada[] = guardado.historico()): void {

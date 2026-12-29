@@ -5,11 +5,12 @@ import type { ImovelResumo } from "@/nucleo/tipos";
 import { guardado } from "../lib/guardado";
 import { Cartao, useFavoritos } from "../lib/Cartao";
 import { MAX_COMPARAR } from "@/nucleo/comparar";
+import { foraDoAr } from "@/nucleo/favoritos";
 import { caminhoDaLista, MAX_LISTA } from "@/nucleo/codigos";
 import { Compartilhar } from "../lib/Compartilhar";
 
 export default function Favoritos() {
-  const { fav, alternar, anotar } = useFavoritos();
+  const { fav, alternar, anotar, nomear } = useFavoritos();
   const [itens, setItens] = useState<ImovelResumo[] | null>(null);
   const [ausentes, setAusentes] = useState<string[]>([]);
   const [marcados, setMarcados] = useState<string[]>([]);
@@ -22,7 +23,7 @@ export default function Favoritos() {
     fetch("/api/buscar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ids: lista, perfil: guardado.perfil() ?? undefined }) })
       .then((r) => r.json()).then((d) => {
         const achados: ImovelResumo[] = d.itens ?? [];
-        setItens(achados); setAusentes(d.ausentes ?? []);
+        setItens(achados); setAusentes(d.ausentes ?? []); nomear(achados);
         if (achados.length >= 2 && achados.length <= MAX_COMPARAR) setMarcados(achados.map((i) => i.id)); // poucos: já vêm marcados
       })
       .catch(() => setFalhou(true)); // sem internet: avisa em vez de ficar em "Abrindo…"
@@ -33,6 +34,11 @@ export default function Favoritos() {
     guardado.apagarTudo(); location.href = "/";
   };
   const visiveis = itens?.filter((i) => ids.split(",").includes(i.id)) ?? [];
+  const sairam = foraDoAr(fav, ausentes);
+  const tirar = (id: string, titulo: string) => {
+    if (fav[id]?.nota && !confirm(`Tirar "${titulo}" dos favoritos? A anotação vai junto e não dá para desfazer.`)) return;
+    alternar(id);
+  };
   const paraComparar = marcados.filter((id) => visiveis.some((i) => i.id === id));
   const marcar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length >= MAX_COMPARAR ? m : [...m, id]));
 
@@ -71,8 +77,22 @@ export default function Favoritos() {
             <p className="sub">O link leva só os códigos dos anúncios{visiveis.length > MAX_LISTA ? ` (os primeiros ${MAX_LISTA})` : ""}; suas anotações não vão junto.</p>
           </>
         )}
-        {ausentes.length > 0 && <p className="sub" style={{ marginTop: 12 }}>{ausentes.length} favorito(s) saíram da base e não aparecem mais.</p>}
-        {itens?.length === 0 && <p className="vazio">Nada guardado ainda. Na lista de resultados, toque no coração de um imóvel.</p>}
+        {sairam.length > 0 && (
+          <section aria-labelledby="sairam" style={{ marginTop: 24 }}>
+            <h2 id="sairam">{sairam.length === 1 ? "1 anúncio saiu do ar" : `${sairam.length} anúncios saíram do ar`}</h2>
+            <p className="sub">Não estão mais na base. Ficam aqui, com a sua anotação, até você tirar.</p>
+            <ul className="buscas">
+              {sairam.map((s) => (
+                <li key={s.id}>
+                  <h3>{s.titulo}</h3>
+                  {s.nota && <p style={{ whiteSpace: "pre-wrap" }}>{s.nota}</p>}
+                  <div className="buscas-acoes"><button className="acao" onClick={() => tirar(s.id, s.titulo)} aria-label={`Tirar dos favoritos: ${s.titulo}`}>Tirar dos favoritos</button></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {itens?.length === 0 && !sairam.length && <p className="vazio">Nada guardado ainda. Na lista de resultados, toque no coração de um imóvel.</p>}
         <Link className="botao claro" style={{ marginTop: 28 }} href="/buscas">Buscas salvas</Link>
         <Link className="botao claro" href="/aprendido">O que o AÍ! aprendeu com você</Link>
         <button className="botao claro" onClick={apagarTudo}>Apagar tudo deste aparelho</button>
